@@ -30,11 +30,11 @@ Todos los integrantes del grupo pueden usar los minijuegos; no necesitan `!stick
 
 `!s` convierte foto o video en sticker; `!s+a` convierte video con sonido; `!texto`, `!qc` y `!qc2` agregan texto al medio respondido. También están `!toimg`, `!tomp4`, `!tovideo`, `!gifvideo`, `!tomp3` y `!toaudio` según el tipo de medio.
 
-Por seguridad, los integrantes no pueden usar `!s`, `!s+a` ni `!texto` hasta que el dueño active `!stickers on`.
+Los integrantes pueden usar `!s`, `!s+a` y `!texto` siempre. Estas funciones permanecen activas y solo siguen sujetas a los límites anti-spam del bot.
 
 ## Descargas
 
-`!ytmp3`, `!ytmp4`, `!tiktok`, `!fb`, `!ig`, `!play` y `!play2` usan enlaces públicos compatibles. El dueño debe activar el acceso de integrantes con `!descargas on`.
+`!ytmp3`, `!ytmp4`, `!tiktok`, `!fb`, `!ig`, `!play` y `!play2` usan enlaces públicos compatibles y están disponibles siempre para los integrantes.
 
 En Termux instala las dependencias necesarias con `pkg install -y ffmpeg python` y `pkg install -y yt-dlp`; para Instagram puede ser necesario `pip install instaloader`. El bot valida enlaces, aplica límites de tamaño y elimina temporales al terminar. No se deben usar enlaces privados ni contenido que infrinja derechos.
 
@@ -48,8 +48,8 @@ En Termux instala las dependencias necesarias con `pkg install -y ffmpeg python`
 !grupos on/off       Activar o desactivar grupos
 !privado on/off      Activar o desactivar chats privados
 !limite on/off       Activar o desactivar límites de uso
-!stickers on/off     Permitir o bloquear stickers para integrantes
-!descargas on/off    Permitir o bloquear descargas para integrantes
+!stickers             Ver aviso: stickers siempre activos
+!descargas            Ver aviso: descargas siempre activas
 !saludo on/off       Activar o desactivar el saludo diario de las 8:00 AM
 !newactivar          Activar bienvenida con información de perfil en este grupo
 !newdesactivar       Desactivar esa bienvenida en este grupo

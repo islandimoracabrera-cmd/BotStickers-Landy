@@ -140,8 +140,8 @@ chats privados.
 | `!grupos on` / `!grupos off` | Deja que el bot funcione o no en grupos |
 | `!privado on` / `!privado off` | Deja que el bot funcione o no en chats privados |
 | `!limite on` / `!limite off` | Activa o quita el límite de comandos para todos |
-| `!stickers on` / `!stickers off` | Permite o bloquea `!s`, `!s+a` y `!texto` para integrantes |
-| `!descargas on` / `!descargas off` | Permite o bloquea descargas para integrantes |
+| `!stickers` | Informa que la creación de stickers está siempre activa |
+| `!descargas` | Informa que las descargas están siempre activas |
 | `!saludo on` / `!saludo off` | Activa o desactiva el saludo diario de las 8:00 AM |
 | `!newactivar` / `!newdesactivar` | Activa o desactiva la bienvenida con perfil de nuevos integrantes en el grupo |
 | `!listagrupos` | Muestra los grupos donde está el bot |
@@ -223,9 +223,8 @@ se revisa la duración). El sticker usa los primeros 12 segundos.
 Facebook, X, YouTube y Pinterest, e [instaloader](https://instaloader.github.io/) para Instagram. Los dos son
 opcionales: sin ellos, todo lo demás funciona igual.
 
-Copia y pega cada línea por separado. Para que los integrantes puedan usar descargas,
-el dueño debe activar `!descargas on`; para stickers, `!stickers on`. Ambos controles
-empiezan apagados para integrantes.
+Copia y pega cada línea por separado. Los integrantes pueden usar siempre las descargas
+y la creación de stickers, sujetos a los límites anti-spam y a las dependencias instaladas.
 
 Termux:
 

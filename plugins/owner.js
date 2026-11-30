@@ -165,6 +165,11 @@ function setPack(reply, body) {
 const handler = async (message, sock, reply, isGroup, body) => {
   if (body.trim().split(/\s+/, 1)[0].toLowerCase() === '!paquete') return setPack(reply, body);
   const [cmd, arg] = body.trim().toLowerCase().split(/\s+/);
+  if (cmd === '!stickers' || cmd === '!descargas') {
+    return reply(cmd === '!stickers'
+      ? 'Los stickers están siempre activos para los integrantes; no necesitas usar este comando.'
+      : 'Las descargas están siempre activas para los integrantes; no necesitas usar este comando.');
+  }
   if (cmd === '!newactivar' || cmd === '!newdesactivar') {
     if (!isGroup) return reply(`${cmd} solo funciona dentro de un grupo.`);
     const groups = getSetting('newWelcomeGroups') || {};

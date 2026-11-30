@@ -35,7 +35,7 @@ const menus = {
   '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !bienvenida on/off\n│ !despedida on/off\n│ !antilink on/off\n│ !tagall\n│ !admins\n│ !grupo\n╰───────────',
   '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n│ !tts texto\n│ !whatmusic\n╰───────────\nPara !tts configura TTS_COMMAND en el entorno.',
   '!menurpg': '╭─❦ MENÚ RPG ❦\n│ !perfil\n│ !aventura\n│ !trabajar\n│ !inventario\n╰───────────',
-  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ !stickers on/off\n│ !descargas on/off\n│ !saludo on/off\n│ !newactivar / !newdesactivar\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !paquete\n╰───────────',
+  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ stickers y descargas: siempre activos\n│ !saludo on/off\n│ !newactivar / !newdesactivar\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !paquete\n╰───────────',
   '!menufree': '╭─❦ MENÚ FREE ❦\n│ !ping\n│ !info\n│ !s\n│ !toimg\n│ !tomp4\n│ !verdad / !reto\n╰───────────',
 };
 function publicCommandsMenu() {
@@ -86,8 +86,8 @@ function publicCommandsMenu() {
     '│ ✦ !gemini / !dalle',
     '╰───────────❦',
   ];
-  if (getSetting('stickers') === true) lines.push('', '╭──❦ *STICKERS ACTIVADOS*', '│ ✦ !s / !s+a', '│ ✦ !texto / !qc / !qc2', '╰───────────❦');
-  if (getSetting('downloads') === true) lines.push('', '╭──❦ *DESCARGAS ACTIVADAS*', '│ ✦ !ytmp3 / !ytmp4', '│ ✦ !tiktok / !fb / !ig', '│ ✦ !play / !play2', '╰───────────❦');
+  lines.push('', '╭──❦ *STICKERS SIEMPRE ACTIVOS*', '│ ✦ !s / !s+a', '│ ✦ !texto / !qc / !qc2', '╰───────────❦');
+  lines.push('', '╭──❦ *DESCARGAS SIEMPRE ACTIVAS*', '│ ✦ !ytmp3 / !ytmp4', '│ ✦ !tiktok / !fb / !ig', '│ ✦ !play / !play2', '╰───────────❦');
   lines.push('', '╭━━━━━━━━━━━━━━━━━━╮', '  ✨ Usa !cm1 una vez cada hora.', '  ✨ Disfruta el bot de LANDY.', '╰━━━━━━━━━━━━━━━━━━╯');
   return lines.join('\n');
 }
@@ -290,7 +290,7 @@ async function handler(message, sock, reply, isGroup, body) {
   if (menus[cmd]) return reply(menus[cmd]);
   if (cmd === '!ping') return reply('Pong. Bot activo.');
   if (cmd === '!speedtest') return reply(`Bot activo. Memoria usada: ${(process.memoryUsage().rss / 1048576).toFixed(1)} MB.`);
-  if (cmd === '!creador') return reply('Bot de Landy. Personaliza este texto en plugins/extra.js.');
+  if (cmd === '!creador') return reply('╭──❦ *BOT DE LANDY* ❦\n│ ✦ Creado para stickers, descargas, juegos y automatizaciones.\n│ ✦ Prefijo oficial: !\n╰───────────❦');
   if (cmd === '!info') return reply(`Bot de Landy\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: !s y !s+a)`);
   if (isGroup && ['!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink'].includes(cmd)) return groupCommand(message, sock, reply, body, cmd);
   if (cmd === '!perfil') return profileCommand(message, sock, reply, body, cmd);
