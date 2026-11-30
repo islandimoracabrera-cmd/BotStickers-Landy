@@ -159,23 +159,23 @@ function trackSentMessages(s) {
 function startLoadingReaction(message, sock) {
   let active = true;
   let shown = false;
-  let emoji = '⌛';
+  const progressEmojis = ['🕛', '🕒', '🕕', '🕘'];
+  let emojiIndex = 0;
   let timer = null;
   let interval = null;
 
   const update = async () => {
     if (!active) return;
-    const current = emoji;
-    emoji = emoji === '⌛' ? '⏳' : '⌛';
-    await sendReaction(sock, message, current);
+    await sendReaction(sock, message, progressEmojis[emojiIndex]);
+    emojiIndex = (emojiIndex + 1) % progressEmojis.length;
   };
 
   timer = setTimeout(() => {
     if (!active) return;
     shown = true;
     update();
-    interval = setInterval(update, 1000);
-  }, 700);
+    interval = setInterval(update, 500);
+  }, 500);
 
   return async (success = true) => {
     active = false;

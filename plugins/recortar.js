@@ -178,7 +178,6 @@ module.exports = {
 
     if (queue.pending >= MAX_QUEUE) return reply('Hay muchos videos en proceso, intenta en un momento.');
 
-    await sendReaction(sock, message, '⌛');
 
     const inputPath  = filepathTemp('cuadrado_in', '.mp4');
     const outputPath = filepathTemp('cuadrado_out', '.mp4');

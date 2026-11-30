@@ -96,7 +96,6 @@ module.exports = {
     const target = getStickerTarget(message);
     if (!target) return reply('Responde a un sticker con *!toimg*.');
 
-    await sendReaction(sock, message, '⏳');
 
     try {
       const buffer = await downloadMediaMessage(target, 'buffer', {});
@@ -108,7 +107,7 @@ module.exports = {
       await sock.sendMessage(chat, { image, mimetype: 'image/jpeg', jpegThumbnail, width, height }, { quoted: message });
       await sendReaction(sock, message, '✅');
     } catch (err) {
-      if (err instanceof FfmpegBusyError) return sendReaction(sock, message, '🕐');
+      if (err instanceof FfmpegBusyError) return sendReaction(sock, message, '🕘');
       logger.error('Error en !toimg: ' + err.message);
       await sendReaction(sock, message, '❌');
       reply('No se pudo convertir el sticker.');

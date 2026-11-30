@@ -99,10 +99,9 @@ https://github.com/user-attachments/assets/dbd03b35-76f3-4806-a1fa-f1958b2dbc60
 
 ## Comandos
 
-Si una acción tarda más de un instante, el bot reacciona con `⌛` y alterna
-con `⏳` cada segundo mientras trabaja. Al terminar muestra `✅`; si ocurre
-un error muestra `❌`. Los stickers mantienen sus propias reacciones de
-progreso.
+Si una acción tarda más de un instante, el bot reacciona con `🕛`, `🕒`, `🕕`
+y `🕘`, en ese orden, cambiando cada 0,5 segundos mientras trabaja. Al terminar
+muestra `✅`; si ocurre un error muestra `❌`.
 
 | Comando | Qué hace |
 | --- | --- |
@@ -120,6 +119,7 @@ progreso.
 | `!perfil @usuario` | Foto pública, nombre, número, XP por mensajes, monedas e inventario |
 | `!parejas` / `!ship` | Elige dos integrantes distintos y los etiqueta al azar |
 | `!trabajar` | Gana monedas; cada cinco usos recibe un objeto emoji |
+| `!cm1` | Muestra los comandos públicos del grupo; cada integrante puede usarlo una vez por hora |
 
 Todos los comandos usan el prefijo `!`, incluidos los stickers `!s` y `!s+a`. Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `!s "hola"`, `!qc "hola"` o `!texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
 

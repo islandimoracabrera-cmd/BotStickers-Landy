@@ -4,7 +4,9 @@ El prefijo oficial es `!`. Los aliases antiguos con `#` ya no forman parte de la
 
 ## Información y menús
 
-`!menu`, `!ping`, `!speedtest`, `!creador`, `!info`, `!menugrupo`, `!menuaudio`, `!menurpg`, `!menuowner`, `!menufree`.
+`!menu`, `!cm1`, `!ping`, `!speedtest`, `!creador`, `!info`, `!menugrupo`, `!menuaudio`, `!menurpg`, `!menuowner`, `!menufree`.
+
+`!cm1` muestra los comandos que pueden usar los integrantes del grupo. Cada usuario puede ejecutarlo una vez cada hora; el límite se guarda para no reiniciarse al reiniciar el bot.
 
 ## Perfil, RPG y minijuegos
 
@@ -55,3 +57,5 @@ En Termux instala las dependencias necesarias con `pkg install -y ffmpeg python`
 El saludo automático es exactamente `*[bot]* 8:00 AM: hola a todos`. Usa la zona horaria configurada en Termux/Android y evita repetirlo dos veces el mismo día.
 
 No se incluyen comandos de ventas, facturas, catálogos ni archivos de ventas.
+
+Durante una acción lenta el bot reacciona con `🕛`, `🕒`, `🕕` y `🕘` cada 0,5 segundos, en ese orden. Ya no usa `⌛` ni `⏳`.

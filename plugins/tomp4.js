@@ -215,7 +215,6 @@ module.exports = {
     const target = getStickerTarget(message);
     if (!target) return reply('Responde a un sticker animado con *!tomp4*.');
 
-    await sendReaction(sock, message, '⏳');
 
     const outputPath = filepathTemp('tomp4_out', '.mp4');
     const audioPath  = filepathTemp('tomp4_audio', '.ogg');
@@ -243,7 +242,7 @@ module.exports = {
 
       await sendReaction(sock, message, '✅');
     } catch (err) {
-      if (err instanceof FfmpegBusyError) return sendReaction(sock, message, '🕐');
+      if (err instanceof FfmpegBusyError) return sendReaction(sock, message, '🕘');
       logger.error('Error en !tomp4: ' + err.message);
       await sendReaction(sock, message, '❌');
       reply('No se pudo convertir el sticker. Asegúrate de que sea un sticker animado.');

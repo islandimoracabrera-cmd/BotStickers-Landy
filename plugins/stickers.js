@@ -440,11 +440,10 @@ async function stickerFromLink({ message, sock, reply, fail, link, body, withSou
     toldMissing.add(`${sender}|${missing}`);
     return fail(missing);
   }
-  if (activeJobs >= MAX_STICKER_JOBS && !hasPriority()) return sendReaction(sock, message, '🕐');
+  if (activeJobs >= MAX_STICKER_JOBS && !hasPriority()) return sendReaction(sock, message, '🕘');
   activeJobs++;
   let input = null;
   try {
-    await sendReaction(sock, message, '⏳');
     const { body: cleanBody, full } = parseLinkBody(body);
     const downloaded = await downloadLink(link);
     input = downloaded.file;
@@ -458,7 +457,7 @@ async function stickerFromLink({ message, sock, reply, fail, link, body, withSou
       });
     });
   } catch (error) {
-    if (error instanceof FfmpegBusyError) return sendReaction(sock, message, '🕐');
+    if (error instanceof FfmpegBusyError) return sendReaction(sock, message, '🕘');
     logger.error(`Error en !s con link: ${error?.stack || error}`);
     if (error?.userMsg === MISSING_MSG || error?.userMsg === IG_MISSING_MSG) toldMissing.add(`${sender}|${error.userMsg}`);
     await fail(getErrorMessage(error));
@@ -502,12 +501,11 @@ const handler = async (message, sock, reply) => {
   const declaredSize = Number(media.content.fileLength) || 0;
   if (declaredSize > MAX_FILE_SIZE) return fail(sizeText(declaredSize));
 
-  if (activeJobs >= MAX_STICKER_JOBS && !hasPriority()) return sendReaction(sock, message, '🕐');
+  if (activeJobs >= MAX_STICKER_JOBS && !hasPriority()) return sendReaction(sock, message, '🕘');
   activeJobs++;
 
   const input = filepathTemp('stk_in', `.${media.ext}`);
   try {
-    await sendReaction(sock, message, '⏳');
     const buffer = await downloadMedia(media.content, media.type);
     if (buffer.length > MAX_FILE_SIZE) return await fail(sizeText(buffer.length));
     await fs.writeFile(input, buffer);
@@ -517,7 +515,7 @@ const handler = async (message, sock, reply) => {
       withSound, creatorName, seconds: media.content.seconds,
     }));
   } catch (error) {
-    if (error instanceof FfmpegBusyError) return sendReaction(sock, message, '🕐');
+    if (error instanceof FfmpegBusyError) return sendReaction(sock, message, '🕘');
     logger.error(`Error en !sticker: ${error?.stack || error}`);
     await fail(getErrorMessage(error));
   } finally {

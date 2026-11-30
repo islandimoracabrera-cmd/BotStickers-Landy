@@ -30,7 +30,7 @@ const textOfQuoted = (message) => {
 const chatState = (jid) => (data.chat[jid] ||= {});
 const save = () => store.save();
 
-const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT DE LANDY ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Stickers:* usa !s y !s+a\n\n╭──❦ *INFORMACIÓN*\n│ ✦ !ping\n│ ✦ !speedtest\n│ ✦ !creador\n│ ✦ !info\n╰───────────❦\n\n╭──❦ *MENÚS DISPONIBLES*\n│ ✦ !menugrupo\n│ ✦ !menuaudio\n│ ✦ !menurpg\n│ ✦ !menuowner\n│ ✦ !menufree\n╰───────────❦\n\n\n╭──❦ *IA Y DESCARGAS*\n│ ✦ !gemini / !chatgpt / !dalle / !vision\n│ ✦ !play / !ytmp3 / !ytmp4 / !tiktok / !fb / !ig\n╰───────────❦\n\n╭──❦ *CONVERTIDORES*\n│ ✦ !tomp3 / !toaudio / !hd / !tts\n│ ✦ !tovideo / !gifvideo\n╰───────────❦\n\n╭──❦ *STICKERS*\n│ ✦ !s / !qc / !qc2 / !texto\n│ ✦ !addco / !delco / !sks / !guarsk / !versk / !sendsk\n╰───────────❦\n\n╭──❦ *HERRAMIENTAS*\n│ ✦ !ver / !perfil / !get / !tourl / !whatmusic\n╰───────────❦\n\n╭──❦ *MINI JUEGOS*\n│ ✦ !verdad / !reto / !personalidad\n│ ✦ !parejas / !ship / !kiss / !topkiss\n│ ✦ !slap / !topslap / !menurpg\n╰───────────❦\n\n✨ Gracias por usarme.`;
+const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT DE LANDY ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Stickers:* usa !s y !s+a\n\n╭──❦ *INFORMACIÓN*\n│ ✦ !ping\n│ ✦ !speedtest\n│ ✦ !creador\n│ ✦ !info\n│ ✦ !cm1 — comandos públicos (1 vez/hora)\n╰───────────❦\n\n╭──❦ *MENÚS DISPONIBLES*\n│ ✦ !menugrupo\n│ ✦ !menuaudio\n│ ✦ !menurpg\n│ ✦ !menuowner\n│ ✦ !menufree\n╰───────────❦\n\n\n╭──❦ *IA Y DESCARGAS*\n│ ✦ !gemini / !chatgpt / !dalle / !vision\n│ ✦ !play / !ytmp3 / !ytmp4 / !tiktok / !fb / !ig\n╰───────────❦\n\n╭──❦ *CONVERTIDORES*\n│ ✦ !tomp3 / !toaudio / !hd / !tts\n│ ✦ !tovideo / !gifvideo\n╰───────────❦\n\n╭──❦ *STICKERS*\n│ ✦ !s / !qc / !qc2 / !texto\n│ ✦ !addco / !delco / !sks / !guarsk / !versk / !sendsk\n╰───────────❦\n\n╭──❦ *HERRAMIENTAS*\n│ ✦ !ver / !perfil / !get / !tourl / !whatmusic\n╰───────────❦\n\n╭──❦ *MINI JUEGOS*\n│ ✦ !verdad / !reto / !personalidad\n│ ✦ !parejas / !ship / !kiss / !topkiss\n│ ✦ !slap / !topslap / !menurpg\n╰───────────❦\n\n✨ Gracias por usarme.`;
 const menus = {
   '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !bienvenida on/off\n│ !despedida on/off\n│ !antilink on/off\n│ !tagall\n│ !admins\n│ !grupo\n╰───────────',
   '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n│ !tts texto\n│ !whatmusic\n╰───────────\nPara !tts configura TTS_COMMAND en el entorno.',
@@ -38,6 +38,24 @@ const menus = {
   '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ !stickers on/off\n│ !descargas on/off\n│ !saludo on/off\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !paquete\n╰───────────',
   '!menufree': '╭─❦ MENÚ FREE ❦\n│ !ping\n│ !info\n│ !s\n│ !toimg\n│ !tomp4\n│ !verdad / !reto\n╰───────────',
 };
+function publicCommandsMenu() {
+  const lines = [
+    '╭━━━━━━━━━━━━━━━━━━╮',
+    '   ❦ COMANDOS PÚBLICOS ❦',
+    '╰━━━━━━━━━━━━━━━━━━╯',
+    '',
+    'Información: !cm1, !menu, !ping, !speedtest, !creador, !info',
+    'Grupo: !grupo, !admins, !tagall, !reglas',
+    'Juegos: !verdad, !reto, !personalidad, !parejas, !ship, !kiss, !slap, !topkiss, !topslap',
+    'RPG: !perfil, !aventura, !trabajar, !inventario',
+    'Conversión: !toimg, !tomp4, !tomp3, !toaudio, !tovideo, !gifvideo',
+    'IA: !chat, !chatgpt, !gemini, !dalle',
+  ];
+  if (getSetting('stickers') === true) lines.push('Stickers autorizados: !s, !s+a, !texto, !qc, !qc2');
+  if (getSetting('downloads') === true) lines.push('Descargas autorizadas: !ytmp3, !ytmp4, !tiktok, !fb, !ig, !play, !play2');
+  lines.push('', 'Usa !cm1 como máximo una vez cada hora por integrante.');
+  return lines.join('\n');
+}
 const truths = [
   '¿Cuál es el último mensaje que te hizo reír?', '¿Qué hábito te gustaría cambiar?', '¿Cuál es tu canción más escuchada?',
   '¿Qué secreto inocente nunca has contado en el grupo?', '¿Qué talento oculto tienes?',
@@ -192,6 +210,22 @@ async function game(message, sock, reply, body, cmd) {
 }
 async function handler(message, sock, reply, isGroup, body) {
   const cmd = body.trim().split(/\s+/, 1)[0].toLowerCase();
+  if (cmd === '!cm1') {
+    if (!isGroup) return reply('!cm1 solo funciona dentro de un grupo.');
+    const jid = message.key.remoteJid;
+    const user = message.key.participant || jid;
+    const state = chatState(jid);
+    if (!state.cm1Uses || typeof state.cm1Uses !== 'object') state.cm1Uses = {};
+    const last = Number(state.cm1Uses[user]) || 0;
+    const remaining = 60 * 60 * 1000 - (Date.now() - last);
+    if (remaining > 0) {
+      const minutes = Math.ceil(remaining / 60000);
+      return reply(`Ya usaste !cm1. Podrás volver a usarlo en aproximadamente ${minutes} minuto${minutes === 1 ? '' : 's'}.`);
+    }
+    state.cm1Uses[user] = Date.now();
+    save();
+    return reply(publicCommandsMenu());
+  }
   if (cmd === '!menu' || cmd === '!ayuda' || cmd === '!help') return reply(menu);
   if (menus[cmd]) return reply(menus[cmd]);
   if (cmd === '!ping') return reply('Pong. Bot activo.');
@@ -208,8 +242,7 @@ async function handler(message, sock, reply, isGroup, body) {
     const actualCommand = cmd === '!play' || cmd === '!play2' ? '!ytmp4' : cmd;
     let result;
     try {
-      await sendReaction(sock, message, '⏳');
-      result = await downloadForCommand(url, actualCommand);
+        result = await downloadForCommand(url, actualCommand);
       await sendDownloaded(sock, message.key.remoteJid, result, message);
       await sendReaction(sock, message, '✅');
     } catch (err) {
@@ -294,7 +327,7 @@ function startDailyGreeting(sock) {
 module.exports = {
   command: '!menu',
   aliases: [
-    '!ayuda', '!help', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
+    '!ayuda', '!help', '!cm1', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
     '!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink', '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario',
     '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk',
   ],
