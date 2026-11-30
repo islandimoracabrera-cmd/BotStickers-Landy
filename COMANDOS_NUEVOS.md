@@ -58,6 +58,8 @@ privados ni contenido que infrinja derechos.
 ## Controles exclusivos del dueño
 
 ```text
+!limitesmensaje on/off  Activar o solicitar apagar el límite antispam
+!límites si/no          Confirmar o cancelar el apagado solicitado
 !grupos on/off       Activar o desactivar grupos
 !activar             Reactivar el bot para los grupos permitidos anteriormente
 !desactivar          Desactivar el bot para los integrantes de todos los grupos
@@ -75,6 +77,13 @@ privados ni contenido que infrinja derechos.
 !sacar @usuario      Expulsar un integrante; el bot debe ser administrador
 !paquete ...         Cambiar paquete y autor de stickers
 ```
+
+El límite antispam está activado por defecto: permite hasta 160 mensajes del
+bot por hora y hasta 80 mensajes por hora en grupos de más de 50 integrantes.
+`!limitesmensaje off` no lo apaga directamente; primero muestra una advertencia
+de posible restricción o baneo y exige responder `!límites si`. Con `!límites no`
+se cancela. El dueño es responsable de cualquier envío realizado con el límite
+desactivado.
 
 El saludo automático es exactamente `*[bot]* 8:00 AM: hola a todos`. Usa la zona horaria configurada en Termux/Android y evita repetirlo dos veces el mismo día.
 

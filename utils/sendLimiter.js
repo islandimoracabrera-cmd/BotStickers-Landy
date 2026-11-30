@@ -2,6 +2,7 @@
 
 const logger = require('./logger');
 const { hasPriority } = require('./ffmpegQueue');
+const { getSetting } = require('../config/settings');
 
 const STICKER_PER_MIN = 20;
 const STICKER_GAP_MS = [1000, 3000];
@@ -30,6 +31,7 @@ function prune(now) {
 }
 
 async function reserveQuota(jid, getGroupSize) {
+  if (getSetting('messageLimitEnabled') === false) return true;
   const now = Date.now();
   prune(now);
   if (quota.all.length >= GLOBAL_PER_HOUR) return false;

@@ -6,6 +6,7 @@ const DEFAULTS = {
   groups: true,
   private: true,
   rateLimit: true,
+  messageLimitEnabled: true,
   newWelcomeGroups: {},
   dailyGreetingGroups: {},
   allowedGroups: [],

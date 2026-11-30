@@ -1,6 +1,9 @@
 const logger = require('../utils/logger');
 const { getSetting, setSetting, allowGroup, removeGroup } = require('../config/settings');
 
+const pendingLimitConfirmation = new Map();
+const LIMIT_WARNING = '⚠️ Desactivar el límite permite que el bot envíe mensajes sin el tope antispam. El spam puede provocar restricciones o el baneo de la cuenta de WhatsApp. Esta acción queda bajo la responsabilidad del dueño.\n\n¿Seguro que quieres desactivar el limitador? Responde exactamente: !límites no / !límites si';
+
 const OPTIONS = {
   '!grupos': {
     key: 'groups',
@@ -210,6 +213,33 @@ function setPack(reply, body) {
 const handler = async (message, sock, reply, isGroup, body) => {
   if (body.trim().split(/\s+/, 1)[0].toLowerCase() === '!paquete') return setPack(reply, body);
   const [cmd, arg] = body.trim().toLowerCase().split(/\s+/);
+  const sender = message.key.participant || message.key.remoteJid;
+  if (cmd === '!limitesmensaje' || cmd === '!limtesmensaje' || cmd === '!limites') {
+    if (!['on', 'off'].includes(arg)) {
+      return reply(`El límite antispam está ${getSetting('messageLimitEnabled') === false ? 'desactivado' : 'activado'}. Usa !limitesmensaje on u !limitesmensaje off.`);
+    }
+    pendingLimitConfirmation.delete(sender);
+    if (arg === 'on') {
+      setSetting('messageLimitEnabled', true);
+      return reply('✅ Límite antispam activado. Máximo 160 mensajes por hora y 80 en grupos de más de 50 miembros.');
+    }
+    pendingLimitConfirmation.set(sender, Date.now());
+    return reply(LIMIT_WARNING);
+  }
+  if (cmd === '!límites') {
+    const pendingAt = pendingLimitConfirmation.get(sender) || 0;
+    if (Date.now() - pendingAt > 5 * 60 * 1000) pendingLimitConfirmation.delete(sender);
+    if (arg === 'no') {
+      pendingLimitConfirmation.delete(sender);
+      return reply('✅ No se desactivó el limitador. La cuenta sigue protegida por el límite antispam.');
+    }
+    if (arg === 'si' && pendingLimitConfirmation.has(sender)) {
+      pendingLimitConfirmation.delete(sender);
+      setSetting('messageLimitEnabled', false);
+      return reply('⚠️ Limitador desactivado por decisión del dueño. La cuenta puede ser restringida o baneada si el bot envía spam. Usa !limitesmensaje on para reactivarlo.');
+    }
+    return reply('Responde !límites no para cancelar o !límites si para confirmar una solicitud pendiente.');
+  }
   if (cmd === '!stickers' || cmd === '!descargas') {
     return reply(cmd === '!stickers'
       ? 'Los stickers están siempre activos para los integrantes; no necesitas usar este comando.'
@@ -266,7 +296,7 @@ const handler = async (message, sock, reply, isGroup, body) => {
 
 module.exports = {
   command: '!grupos',
-  aliases: ['!privado', '!limite', '!stickers', '!descargas', '!saludo', '!newactivar', '!newdesactivar', '!listagrupos', '!permitir', '!quitar', '!sacar', '!paquete', '!activar', '!desactivar', '!dinamica', '!cerrarchat', '!abrirchat', '!nombregp', '!promover', '!degradar', '!linkgrupo'],
+  aliases: ['!privado', '!limite', '!stickers', '!descargas', '!saludo', '!limitesmensaje', '!limtesmensaje', '!limites', '!límites', '!newactivar', '!newdesactivar', '!listagrupos', '!permitir', '!quitar', '!sacar', '!paquete', '!activar', '!desactivar', '!dinamica', '!cerrarchat', '!abrirchat', '!nombregp', '!promover', '!degradar', '!linkgrupo'],
   ownerOnly: true,
   handler,
 };
