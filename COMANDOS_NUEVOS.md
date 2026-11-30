@@ -10,6 +10,8 @@ El prefijo oficial es `!`. Los aliases antiguos con `#` ya no forman parte de la
 
 ## Perfil, RPG y minijuegos
 
+Todos los integrantes del grupo pueden usar los minijuegos; no necesitan `!stickers on` ni `!descargas on`.
+
 - `!perfil` o `!perfil @usuario`: muestra foto pública, nombre, número, usuario etiquetado, XP (mensajes enviados en el grupo), monedas e inventario contado.
 - `!aventura`, `!trabajar`, `!inventario`.
 - `!verdad`, `!reto`, `!personalidad`, `!parejas`, `!ship`, `!kiss`, `!slap`, `!topkiss`, `!topslap`.

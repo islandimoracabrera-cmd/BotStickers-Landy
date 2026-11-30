@@ -121,6 +121,8 @@ muestra `✅`; si ocurre un error muestra `❌`.
 | `!trabajar` | Gana monedas; cada cinco usos recibe un objeto emoji |
 | `!cm1` | Muestra los comandos públicos del grupo; cada integrante puede usarlo una vez por hora |
 
+Todos los integrantes pueden usar `!verdad`, `!reto`, `!personalidad`, `!parejas`, `!ship`, `!kiss`, `!slap`, `!topkiss`, `!topslap`, `!aventura`, `!trabajar` e `!inventario`. Estos comandos no dependen de los permisos de stickers ni de descargas.
+
 Todos los comandos usan el prefijo `!`, incluidos los stickers `!s` y `!s+a`. Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `!s "hola"`, `!qc "hola"` o `!texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
 
 ### Comandos para el dueño
