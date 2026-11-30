@@ -51,7 +51,6 @@ function publicCommandsMenu() {
     '│ ✦ !speedtest — ver estado del bot',
     '│ ✦ !creador — información del creador',
     '│ ✦ !info — información técnica',
-    '│ ✦ !vistas <ID> — simulación local',
     '╰───────────❦',
     '',
     '╭──❦ *GRUPO*',
@@ -91,37 +90,6 @@ function publicCommandsMenu() {
   lines.push('', '╭──❦ *DESCARGAS SIEMPRE ACTIVAS*', '│ ✦ !ytmp3 / !ytmp4', '│ ✦ !tiktok / !fb / !ig', '│ ✦ !play / !play2', '╰───────────❦');
   lines.push('', '╭━━━━━━━━━━━━━━━━━━╮', '  ✨ Usa !cm1 una vez cada hora.', '  ✨ Disfruta el bot de LANDY.', '╰━━━━━━━━━━━━━━━━━━╯');
   return lines.join('\n');
-}
-
-async function simulateViews(message, sock, reply, body) {
-  const raw = text(body, '!vistas').replace(/\D/g, '');
-  if (!/^\d{6,12}$/.test(raw)) {
-    return reply('Uso: !vistas <ID de Free Fire de 6 a 12 dígitos>\nEjemplo: !vistas 123456789');
-  }
-  const jid = message.key.remoteJid;
-  const user = message.key.participant || jid;
-  const states = [
-    `🕛 Simulación iniciada\nID de Free Fire: ${raw}\nEstado: preparando consulta ficticia...`,
-    `🕒 Simulación en progreso\nID de Free Fire: ${raw}\nEstado: validando datos ficticios...\nProgreso: 35%`,
-    `🕕 Simulación en progreso\nID de Free Fire: ${raw}\nEstado: procesando resultado ficticio...\nProgreso: 70%`,
-    `🕘 Simulación completada\nID de Free Fire: ${raw}\nResultado simulado: operación finalizada\nVistas simuladas: 100\n\nEsta información es ficticia: no se enviaron vistas y no se consultó ninguna web.`,
-  ];
-  let sent;
-  try {
-    sent = await sock.sendMessage(jid, { text: `${states[0]}\nSolicitado por: ${mention(user)}`, mentions: [user] }, { quoted: message });
-    for (const state of states.slice(1)) {
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      if (sent?.key) {
-        try {
-          await sock.sendMessage(jid, { text: `${state}\nSolicitado por: ${mention(user)}`, mentions: [user], edit: sent.key });
-        } catch {
-          sent = await sock.sendMessage(jid, { text: `${state}\nSolicitado por: ${mention(user)}`, mentions: [user] }, { quoted: message });
-        }
-      }
-    }
-  } catch {
-    return reply('No pude mostrar la simulación. Intenta de nuevo.');
-  }
 }
 
 const truths = [
@@ -339,7 +307,6 @@ async function handler(message, sock, reply, isGroup, body) {
   if (cmd === '!speedtest') return reply(`Bot activo. Memoria usada: ${(process.memoryUsage().rss / 1048576).toFixed(1)} MB.`);
   if (cmd === '!creador') return reply('╭──❦ *BOT DE LANDY* ❦\n│ ✦ Creado para stickers, descargas, juegos y automatizaciones.\n│ ✦ Prefijo oficial: !\n╰───────────❦');
   if (cmd === '!info') return reply(`Bot de Landy\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: !s y !s+a)`);
-  if (cmd === '!vistas') return simulateViews(message, sock, reply, body);
   if (isGroup && ['!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink'].includes(cmd)) return groupCommand(message, sock, reply, body, cmd);
   if (cmd === '!perfil') return profileCommand(message, sock, reply, body, cmd);
   if (['!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!aventura', '!trabajar', '!inventario'].includes(cmd)) return game(message, sock, reply, body, cmd);
@@ -454,7 +421,7 @@ module.exports = {
   aliases: [
     '!ayuda', '!help', '!cm1', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
     '!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink', '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario',
-    '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!vistas', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk',
+    '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk',
   ],
   handler,
   onGroupParticipantsUpdate,
