@@ -476,7 +476,7 @@ const sizeText = (bytes) => `Pesa ${(bytes / 1048576).toFixed(1)}MB. Máximo ${M
 const handler = async (message, sock, reply) => {
   const jid = message.key.remoteJid;
   const body = getMessageContent(message);
-  const soundCommand = new Set(['!s+a', '#s+a']);
+  const soundCommand = new Set(['!s+a']);
   const withSound = soundCommand.has(body.split(/\s+/, 1)[0].toLowerCase());
   const senderId = (message.key.participant || jid).replace(/:\d+@/, '@');
   const creatorName = message.pushName || senderId.split('@')[0];

@@ -681,7 +681,8 @@ function startDailyGreeting(sock) {
     const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
     for (const jid of Object.keys(groups || {})) {
       const state = chatState(jid);
-      if (getSetting('dailyGreeting') !== true || state.dailyGreetingSent === day) continue;
+      const greetings = getSetting('dailyGreetingGroups') || {};
+      if (greetings[jid] !== true || state.dailyGreetingSent === day) continue;
       try {
         await sock.sendMessage(jid, { text: '*[bot]* 8:00 AM: hola a todos' });
         state.dailyGreetingSent = day;

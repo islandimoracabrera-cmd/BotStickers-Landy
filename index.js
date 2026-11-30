@@ -223,7 +223,8 @@ async function handleMessage(message) {
   const isGroup = chatId.endsWith('@g.us');
   const senderId = (message.key.participant || chatId).replace(/:\d+@/, '@');
   const owner = isSessionIdentity(message) || isOwnerMessage(message.key, senderId);
-  if (!owner && (plugin.ownerOnly || !isChatAllowed(isGroup, chatId))) return;
+  if (!owner && plugin.ownerOnly) return reply('Este comando solo está disponible para el dueño del bot.');
+  if (!owner && !isChatAllowed(isGroup, chatId)) return;
 
   const reply = async (txt) => {
     try {

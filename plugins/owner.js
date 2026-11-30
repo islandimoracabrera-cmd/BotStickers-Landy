@@ -20,24 +20,6 @@ const OPTIONS = {
     off: 'Listo, quité el límite de comandos. Ahora todos pueden usar el bot sin esperar. Actívalo otra vez con "!limite on".',
     status: (on) => `El límite de comandos está ${on ? 'activado' : 'desactivado'}.`,
   },
-  '!stickers': {
-    key: 'stickers',
-    on: 'Listo, los integrantes ya pueden usar !s, !s+a y !texto en los grupos permitidos.',
-    off: 'Listo, solo el dueño puede usar los comandos de stickers.',
-    status: (on) => `Los stickers para integrantes están ${on ? 'activados' : 'desactivados'}.`,
-  },
-  '!descargas': {
-    key: 'downloads',
-    on: 'Listo, los integrantes ya pueden usar !tiktok, !fb, !ig, !ytmp3 y !ytmp4 en los grupos permitidos.',
-    off: 'Listo, solo el dueño puede usar los comandos de descargas.',
-    status: (on) => `Las descargas para integrantes están ${on ? 'activadas' : 'desactivadas'}.`,
-  },
-  '!saludo': {
-    key: 'dailyGreeting',
-    on: 'Listo, el saludo diario se enviará a las 8:00 AM en este grupo.',
-    off: 'Listo, el saludo diario quedó desactivado en este grupo.',
-    status: (on) => `El saludo diario está ${on ? 'activado' : 'desactivado'}.`,
-  },
 };
 
 async function fetchGroups(sock) {
@@ -232,6 +214,18 @@ const handler = async (message, sock, reply, isGroup, body) => {
     return reply(cmd === '!stickers'
       ? 'Los stickers están siempre activos para los integrantes; no necesitas usar este comando.'
       : 'Las descargas están siempre activas para los integrantes; no necesitas usar este comando.');
+  }
+  if (cmd === '!saludo') {
+    if (!isGroup) return reply('!saludo solo funciona dentro de un grupo.');
+    const greetings = getSetting('dailyGreetingGroups') || {};
+    if (!['on', 'off'].includes(arg)) {
+      return reply(`El saludo diario está ${greetings[message.key.remoteJid] === true ? 'activado' : 'desactivado'} en este grupo. Usa "!saludo on" o "!saludo off".`);
+    }
+    greetings[message.key.remoteJid] = arg === 'on';
+    setSetting('dailyGreetingGroups', greetings);
+    return reply(arg === 'on'
+      ? 'Listo, el saludo diario se enviará a las 8:00 AM en este grupo.'
+      : 'Listo, el saludo diario quedó desactivado en este grupo.');
   }
   if (cmd === '!newactivar' || cmd === '!newdesactivar') {
     if (!isGroup) return reply(`${cmd} solo funciona dentro de un grupo.`);
