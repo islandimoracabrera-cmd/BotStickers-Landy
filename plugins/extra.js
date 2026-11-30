@@ -417,6 +417,10 @@ function rememberPresence(update) {
   groupPresence.set(jid, current);
 }
 
+function groupSummary(subject, members, admins, online) {
+  return `╭─❦ *INFORMACIÓN DEL GRUPO* ❦\n│ ✦ *${subject || 'Grupo'}*\n│ 👥 Miembros: *${members}*\n│ 🟢 En línea: *${online}*\n│ 🛡️ Administradores: *${admins}*\n╰──────────────❦`;
+}
+
 async function groupCommand(message, sock, reply, body, cmd) {
   const jid = message.key.remoteJid;
   const g = await groupMetadata(sock, jid);
@@ -427,7 +431,25 @@ async function groupCommand(message, sock, reply, body, cmd) {
     const admins = members.filter((member) => member.admin).length;
     const knownPresence = groupPresence.get(jid) || new Map();
     const online = members.filter((member) => knownPresence.get(cleanJid(member.id)) === 'available').length;
-    return reply(`╭─❦ *INFORMACIÓN DEL GRUPO* ❦\n│ ✦ *${g.subject || 'Grupo'}*\n│ 👥 Miembros: *${members.length}*\n│ 🟢 En línea: *${online}*\n│ 🛡️ Administradores: *${admins}*\n╰──────────────❦`);
+    const sent = await reply(groupSummary(g.subject, members.length, admins, 'consultando...'));
+    if (sent?.key) {
+      setTimeout(async () => {
+        const latest = await groupMetadata(sock, jid);
+        const latestMembers = latest?.participants || members;
+        const latestAdmins = latestMembers.filter((member) => member.admin).length;
+        const latestPresence = groupPresence.get(jid) || new Map();
+        const latestOnline = latestMembers.filter((member) => latestPresence.get(cleanJid(member.id)) === 'available').length;
+        try {
+          await sock.sendMessage(jid, {
+            text: `*[bot]* ${groupSummary(latest?.subject || g.subject, latestMembers.length, latestAdmins, latestOnline)}`,
+            edit: sent.key,
+          });
+        } catch (error) {
+          logger.warn(`No se pudo actualizar !grupo: ${error?.message || error}`);
+        }
+      }, 5000).unref?.();
+    }
+    return sent;
   }
   if (cmd === '!admins') {
     const adminMembers = (g.participants || []).filter((p) => p.admin);
