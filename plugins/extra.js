@@ -430,7 +430,7 @@ function rememberSentMessage(key) {
 }
 
 function groupSummary(subject, members, admins, received) {
-  return `╭─❦ *INFORMACIÓN DEL GRUPO* ❦\n│ ✦ *${subject || 'Grupo'}*\n│ 👥 Total de miembros: *${members}*\n│ 🟢 Miembros en línea: *${received}*\n│ 🛡️ Total de administradores: *${admins}*\n╰──────────────❦`;
+  return `╭─❦ *INFORMACIÓN DEL GRUPO* ❦\n│ ✦ *${subject || 'Grupo'}*\n│ 👥 miembros: *${members}*\n│ 🟢 Miembros en línea: *${received}*\n│ 🛡️ Total de administradores: *${admins}*\n╰──────────────❦`;
 }
 
 async function groupCommand(message, sock, reply, body, cmd) {
