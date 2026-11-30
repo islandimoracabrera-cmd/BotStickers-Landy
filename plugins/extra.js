@@ -17,6 +17,7 @@ const data = store.data;
 const lastLinkWarning = new Map();
 let greetingTimer = null;
 const carTimers = new Map();
+const groupPresence = new Map();
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const jidNumber = (jid) => String(jid || '').split('@')[0].split(':')[0];
 const mention = (jid) => `@${jidNumber(jid)}`;
@@ -404,11 +405,30 @@ El minijuego volverá a estar disponible en 30 minutos.`,
 async function groupMetadata(sock, jid) {
   try { return await sock.groupMetadata(jid); } catch { return null; }
 }
+
+function rememberPresence(update) {
+  const jid = update?.id;
+  if (!jid || !update?.presences || typeof update.presences !== 'object') return;
+  const current = groupPresence.get(jid) || new Map();
+  for (const [member, info] of Object.entries(update.presences)) {
+    const state = info?.lastKnownPresence || info?.presence || info;
+    current.set(cleanJid(member), state);
+  }
+  groupPresence.set(jid, current);
+}
+
 async function groupCommand(message, sock, reply, body, cmd) {
   const jid = message.key.remoteJid;
   const g = await groupMetadata(sock, jid);
   if (!g) return reply('Este comando solo funciona dentro de un grupo.');
-  if (cmd === '!grupo') return reply(`*${g.subject || 'Grupo'}*\nMiembros: ${g.participants?.length || 0}\nID: ${jid}`);
+  if (cmd === '!grupo') {
+    try { await sock.presenceSubscribe?.(jid); } catch {}
+    const members = g.participants || [];
+    const admins = members.filter((member) => member.admin).length;
+    const knownPresence = groupPresence.get(jid) || new Map();
+    const online = members.filter((member) => knownPresence.get(cleanJid(member.id)) === 'available').length;
+    return reply(`╭─❦ *INFORMACIÓN DEL GRUPO* ❦\n│ ✦ *${g.subject || 'Grupo'}*\n│ 👥 Miembros: *${members.length}*\n│ 🟢 En línea: *${online}*\n│ 🛡️ Administradores: *${admins}*\n╰──────────────❦`);
+  }
   if (cmd === '!admins') {
     const adminMembers = (g.participants || []).filter((p) => p.admin);
     const admins = adminMembers.map((p) => `• ${mention(p.id)}`).join('\n');
@@ -632,6 +652,7 @@ module.exports = {
   ],
   handler,
   onGroupParticipantsUpdate,
+  onPresenceUpdate: rememberPresence,
   onMessage,
   startDailyGreeting,
 };

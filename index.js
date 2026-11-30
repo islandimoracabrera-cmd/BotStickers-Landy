@@ -395,6 +395,9 @@ async function connectToWhatsApp() {
     });
 
     currentSock.ev.on('messages.upsert', handleMessagesUpsert);
+    currentSock.ev.on('presence.update', (update) => {
+      extraPlugin.onPresenceUpdate?.(update);
+    });
     currentSock.ev.on('group-participants.update', (update) => {
       extraPlugin.onGroupParticipantsUpdate?.(update, currentSock)
         .catch((e) => logger.warn(`Automatización de grupo: ${e.message}`));
