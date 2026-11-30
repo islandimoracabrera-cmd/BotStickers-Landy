@@ -53,6 +53,51 @@ const dares = [
 const personalities = ['Líder', 'Creativo/a', 'Aventurero/a', 'Analítico/a', 'Pacificador/a', 'Comediante'];
 const text = (body, cmd) => body.trim().slice(cmd.length).trim();
 
+function mentionedJid(message) {
+  const own = unwrapMessage(message?.message);
+  for (const value of Object.values(own || {})) {
+    const ids = value?.contextInfo?.mentionedJid;
+    if (Array.isArray(ids) && ids[0]) return ids[0];
+  }
+  return null;
+}
+
+function profileTarget(message, body, cmd) {
+  const mentioned = mentionedJid(message);
+  if (mentioned) return mentioned.replace(/:\d+(?=@)/, '');
+  const raw = text(body, cmd).split(/\s+/)[0] || '';
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length >= 8 && digits.length <= 15) return `${digits}@s.whatsapp.net`;
+  return message.key.participant || message.key.remoteJid;
+}
+
+async function profileCommand(message, sock, reply, body, cmd) {
+  const target = profileTarget(message, body, cmd);
+  const number = target.split('@')[0].split(':')[0];
+  let name = target === (message.key.participant || message.key.remoteJid)
+    ? (message.pushName || 'Sin nombre')
+    : 'No disponible';
+  try {
+    const known = await sock.onWhatsApp(number);
+    const record = known?.find?.((item) => item.jid === target || item.jid?.startsWith(`${number}@`));
+    if (record?.notify) name = record.notify;
+  } catch {}
+  const caption = `*Perfil de WhatsApp*\nNombre: ${name}\nNúmero: +${number}\nUsuario: @${number}`;
+  try {
+    const picture = await sock.profilePictureUrl(target, 'image');
+    const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
+    if (response.ok) {
+      return sock.sendMessage(message.key.remoteJid, {
+        image: Buffer.from(await response.arrayBuffer()),
+        mimetype: 'image/jpeg',
+        caption,
+        mentions: [target],
+      }, { quoted: message });
+    }
+  } catch {}
+  return reply(`${caption}\nNo tiene una foto de perfil pública o WhatsApp no permitió consultarla.`);
+}
+
 async function groupMetadata(sock, jid) {
   try { return await sock.groupMetadata(jid); } catch { return null; }
 }
@@ -154,6 +199,7 @@ async function handler(message, sock, reply, isGroup, body) {
       return sock.sendMessage(message.key.remoteJid, { image, mimetype: 'image/png' }, { quoted: message });
     } catch (err) { return reply(err.message); }
   }
+  if (cmd === '!perfil') return profileCommand(message, sock, reply, body, cmd);
   if (cmd === '!tomp3' || cmd === '!toaudio') return convertReplyToMp3(message, sock, reply);
   if (['!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai'].includes(cmd)) return reply(`El comando ${cmd} está registrado, pero necesita configurar un proveedor externo. Define la API correspondiente en tu entorno antes de usarlo.`);
   if (['!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk'].includes(cmd)) return reply(`El comando ${cmd} está disponible como punto de integración. Para multimedia usa !s con un enlace compatible; este comando requiere una API o descargador externo configurado.`);
