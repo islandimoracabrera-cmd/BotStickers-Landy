@@ -257,7 +257,7 @@ async function profileCommand(message, sock, reply, body, cmd) {
   const phone = identity.number ? `+${identity.number}` : 'No disponible desde este grupo';
   const userMention = mention(target);
   const displayName = identity.name === 'Sin nombre disponible' ? userMention : identity.name;
-  const caption = `*[BOT]* Perfil de ${userMention}\nNombre: ${displayName}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
+  const caption = `*[BOT]* Perfil\nNombre: ${displayName}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
   try {
     const picture = await sock.profilePictureUrl(target, 'image');
     const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
