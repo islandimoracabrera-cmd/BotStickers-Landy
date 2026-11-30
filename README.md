@@ -17,8 +17,8 @@ así que puedes abrirlos y leer lo que hacen.
 - Responde solo cuando alguien manda un comando (!s, !s+a, !toimg,
   !tomp4, !recortar, !s-name y los del dueño). Nunca manda mensajes por
   su cuenta ni publica estados.
-- Los comandos del dueño (!grupos, !privado, !limite, !listagrupos,
-  !permitir, !quitar y !paquete) solo funcionan con tu número personal. Si otra persona los
+- Los comandos del dueño (!grupos, !privado, !limite, !stickers, !descargas,
+  !saludo, !listagrupos, !permitir, !quitar, !sacar y !paquete) solo funcionan con tu número personal. Si otra persona los
   manda, el bot no le contesta.
 - Convierte en stickers las fotos y videos que le mandan, y borra solo
   los archivos temporales.
@@ -117,6 +117,9 @@ progreso.
 | `!recortar` | Recorta las dimensiones de un video a 1:1 |
 | `!s-name "paquete" "autor"` | Cambia el nombre y el autor de un sticker |
 | `!s-name "paquete"` | Cambia el nombre de un sticker y lo deja sin autor |
+| `!perfil @usuario` | Foto pública, nombre, número, XP por mensajes, monedas e inventario |
+| `!parejas` / `!ship` | Elige dos integrantes distintos y los etiqueta al azar |
+| `!trabajar` | Gana monedas; cada cinco usos recibe un objeto emoji |
 
 Todos los comandos usan el prefijo `!`, incluidos los stickers `!s` y `!s+a`. Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `!s "hola"`, `!qc "hola"` o `!texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
 
@@ -135,6 +138,9 @@ chats privados.
 | `!grupos on` / `!grupos off` | Deja que el bot funcione o no en grupos |
 | `!privado on` / `!privado off` | Deja que el bot funcione o no en chats privados |
 | `!limite on` / `!limite off` | Activa o quita el límite de comandos para todos |
+| `!stickers on` / `!stickers off` | Permite o bloquea `!s`, `!s+a` y `!texto` para integrantes |
+| `!descargas on` / `!descargas off` | Permite o bloquea descargas para integrantes |
+| `!saludo on` / `!saludo off` | Activa o desactiva el saludo diario de las 8:00 AM |
 | `!listagrupos` | Muestra los grupos donde está el bot |
 | `!permitir <número>` | Hace que el bot solo funcione en los grupos que permitas |
 | `!quitar <número>` | Quita un grupo de los permitidos |
@@ -142,6 +148,7 @@ chats privados.
 | `!paquete "nombre" +n` | Cambia el paquete y deja como autor el nombre de quien hace el sticker |
 | `!paquete "nombre"` | Cambia el paquete y deja los stickers sin autor |
 | `!paquete reset` | Vuelve al paquete y al autor de siempre |
+| `!sacar @usuario` | Expulsa un integrante; el bot debe ser administrador |
 
 El número de `!permitir` y `!quitar` es el que aparece en `!listagrupos`.
 También puedes mandar `!permitir` o `!quitar` dentro del grupo, sin número.
@@ -213,7 +220,9 @@ se revisa la duración). El sticker usa los primeros 12 segundos.
 Facebook, X, YouTube y Pinterest, e [instaloader](https://instaloader.github.io/) para Instagram. Los dos son
 opcionales: sin ellos, todo lo demás funciona igual.
 
-Copia y pega cada línea por separado.
+Copia y pega cada línea por separado. Para que los integrantes puedan usar descargas,
+el dueño debe activar `!descargas on`; para stickers, `!stickers on`. Ambos controles
+empiezan apagados para integrantes.
 
 Termux:
 

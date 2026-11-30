@@ -20,6 +20,24 @@ const OPTIONS = {
     off: 'Listo, quité el límite de comandos. Ahora todos pueden usar el bot sin esperar. Actívalo otra vez con "!limite on".',
     status: (on) => `El límite de comandos está ${on ? 'activado' : 'desactivado'}.`,
   },
+  '!stickers': {
+    key: 'stickers',
+    on: 'Listo, los integrantes ya pueden usar !s, !s+a y !texto en los grupos permitidos.',
+    off: 'Listo, solo el dueño puede usar los comandos de stickers.',
+    status: (on) => `Los stickers para integrantes están ${on ? 'activados' : 'desactivados'}.`,
+  },
+  '!descargas': {
+    key: 'downloads',
+    on: 'Listo, los integrantes ya pueden usar !tiktok, !fb, !ig, !ytmp3 y !ytmp4 en los grupos permitidos.',
+    off: 'Listo, solo el dueño puede usar los comandos de descargas.',
+    status: (on) => `Las descargas para integrantes están ${on ? 'activadas' : 'desactivadas'}.`,
+  },
+  '!saludo': {
+    key: 'dailyGreeting',
+    on: 'Listo, el saludo diario se enviará a las 8:00 AM en este grupo.',
+    off: 'Listo, el saludo diario quedó desactivado en este grupo.',
+    status: (on) => `El saludo diario está ${on ? 'activado' : 'desactivado'}.`,
+  },
 };
 
 async function fetchGroups(sock) {
@@ -79,6 +97,27 @@ async function remove(sock, reply, message, isGroup, arg) {
     : `Listo, quité "${group.name}". Ya no hay grupos elegidos, así que el bot funciona en todos los grupos.`);
 }
 
+async function removeMember(sock, reply, message, isGroup, body) {
+  if (!isGroup) return reply('!sacar solo funciona dentro de un grupo.');
+  const context = message.message?.extendedTextMessage?.contextInfo;
+  const mentioned = context?.mentionedJid?.[0];
+  const raw = body.trim().slice('!sacar'.length).trim();
+  const number = raw.replace(/\D/g, '');
+  const target = mentioned || (number.length >= 8 && number.length <= 15 ? `${number}@s.whatsapp.net` : null);
+  if (!target) return reply('Menciona al integrante: !sacar @usuario');
+  try {
+    await sock.groupParticipantsUpdate(message.key.remoteJid, [target], 'remove');
+    await sock.sendMessage(message.key.remoteJid, {
+      text: `Integrante retirado: @${target.split('@')[0]}`,
+      mentions: [target],
+    }, { quoted: message });
+    return;
+  } catch (e) {
+    logger.error(`Error en !sacar: ${e?.stack || e}`);
+    return reply('No pude retirar al integrante. Asegúrate de que el bot sea administrador.');
+  }
+}
+
 const MAX_PACK_TEXT = 60;
 
 const PACK_USAGE = 'Uso: !paquete "nombre" "autor"\nEjemplo: !paquete "Mis stickers" "Juan"\n'
@@ -126,6 +165,7 @@ function setPack(reply, body) {
 const handler = async (message, sock, reply, isGroup, body) => {
   if (body.trim().split(/\s+/, 1)[0].toLowerCase() === '!paquete') return setPack(reply, body);
   const [cmd, arg] = body.trim().toLowerCase().split(/\s+/);
+  if (cmd === '!sacar') return removeMember(sock, reply, message, isGroup, body);
   const groupCmd = { '!listagrupos': listGroups, '!permitir': permit, '!quitar': remove }[cmd];
   if (groupCmd) {
     try {
@@ -145,7 +185,7 @@ const handler = async (message, sock, reply, isGroup, body) => {
 
 module.exports = {
   command: '!grupos',
-  aliases: ['!privado', '!limite', '!listagrupos', '!permitir', '!quitar', '!paquete'],
+  aliases: ['!privado', '!limite', '!stickers', '!descargas', '!saludo', '!listagrupos', '!permitir', '!quitar', '!sacar', '!paquete'],
   ownerOnly: true,
   handler,
 };

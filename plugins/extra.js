@@ -11,14 +11,11 @@ const { convertReplyToMp3 } = require('../utils/convertCommands');
 
 const store = createStore('bot-data.json', {
   chat: {},
-  welcome: {},
-  auto: {},
-  truth: {},
   rpg: {},
 });
-const salesStore = createStore('sales.json', { text: {} });
 const data = store.data;
 const lastLinkWarning = new Map();
+let greetingTimer = null;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const jidNumber = (jid) => String(jid || '').split('@')[0].split(':')[0];
 const mention = (jid) => `@${jidNumber(jid)}`;
@@ -33,14 +30,13 @@ const textOfQuoted = (message) => {
 const chatState = (jid) => (data.chat[jid] ||= {});
 const save = () => store.save();
 
-const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT DE LANDY ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Stickers:* usa !s y !s+a\n\n╭──❦ *INFORMACIÓN*\n│ ✦ !ping\n│ ✦ !speedtest\n│ ✦ !creador\n│ ✦ !info\n╰───────────❦\n\n╭──❦ *MENÚS DISPONIBLES*\n│ ✦ !menugrupo\n│ ✦ !menuaudio\n│ ✦ !menurpg\n│ ✦ !menuowner\n│ ✦ !menufree\n│ ✦ !menuventas\n╰───────────❦\n\n╭──❦ *VENTAS*\n│ ✦ !stock / !netflix / !pago\n│ ✦ !combos / !peliculas / !tramites\n│ ✦ !canvas / !reglas / !sorteo\n│ ✦ !soporte / !promo\n╰───────────❦\n\n╭──❦ *IA Y DESCARGAS*\n│ ✦ !gemini / !chatgpt / !dalle / !vision\n│ ✦ !play / !ytmp3 / !ytmp4 / !tiktok / !fb / !ig\n╰───────────❦\n\n╭──❦ *CONVERTIDORES*\n│ ✦ !tomp3 / !toaudio / !hd / !tts\n│ ✦ !tovideo / !gifvideo\n╰───────────❦\n\n╭──❦ *STICKERS*\n│ ✦ !s / !qc / !qc2 / !texto\n│ ✦ !addco / !delco / !sks / !guarsk / !versk / !sendsk\n╰───────────❦\n\n╭──❦ *HERRAMIENTAS*\n│ ✦ !ver / !perfil / !get / !tourl / !whatmusic\n╰───────────❦\n\n╭──❦ *MINI JUEGOS*\n│ ✦ !verdad / !reto / !personalidad\n│ ✦ !parejas / !ship / !kiss / !topkiss\n│ ✦ !slap / !topslap / !menurpg\n╰───────────❦\n\n✨ Gracias por usarme.`;
+const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT DE LANDY ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Stickers:* usa !s y !s+a\n\n╭──❦ *INFORMACIÓN*\n│ ✦ !ping\n│ ✦ !speedtest\n│ ✦ !creador\n│ ✦ !info\n╰───────────❦\n\n╭──❦ *MENÚS DISPONIBLES*\n│ ✦ !menugrupo\n│ ✦ !menuaudio\n│ ✦ !menurpg\n│ ✦ !menuowner\n│ ✦ !menufree\n╰───────────❦\n\n\n╭──❦ *IA Y DESCARGAS*\n│ ✦ !gemini / !chatgpt / !dalle / !vision\n│ ✦ !play / !ytmp3 / !ytmp4 / !tiktok / !fb / !ig\n╰───────────❦\n\n╭──❦ *CONVERTIDORES*\n│ ✦ !tomp3 / !toaudio / !hd / !tts\n│ ✦ !tovideo / !gifvideo\n╰───────────❦\n\n╭──❦ *STICKERS*\n│ ✦ !s / !qc / !qc2 / !texto\n│ ✦ !addco / !delco / !sks / !guarsk / !versk / !sendsk\n╰───────────❦\n\n╭──❦ *HERRAMIENTAS*\n│ ✦ !ver / !perfil / !get / !tourl / !whatmusic\n╰───────────❦\n\n╭──❦ *MINI JUEGOS*\n│ ✦ !verdad / !reto / !personalidad\n│ ✦ !parejas / !ship / !kiss / !topkiss\n│ ✦ !slap / !topslap / !menurpg\n╰───────────❦\n\n✨ Gracias por usarme.`;
 const menus = {
   '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !bienvenida on/off\n│ !despedida on/off\n│ !antilink on/off\n│ !tagall\n│ !admins\n│ !grupo\n╰───────────',
   '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n│ !tts texto\n│ !whatmusic\n╰───────────\nPara !tts configura TTS_COMMAND en el entorno.',
   '!menurpg': '╭─❦ MENÚ RPG ❦\n│ !perfil\n│ !aventura\n│ !trabajar\n│ !inventario\n╰───────────',
-  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ !listagrupos\n│ !permitir / !quitar\n│ !paquete\n│ !setstock, !setpago, !setpromo\n╰───────────',
+  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ !stickers on/off\n│ !descargas on/off\n│ !saludo on/off\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !paquete\n╰───────────',
   '!menufree': '╭─❦ MENÚ FREE ❦\n│ !ping\n│ !info\n│ !s\n│ !toimg\n│ !tomp4\n│ !verdad / !reto\n╰───────────',
-  '!menuventas': '╭─❦ MENÚ DE VENTAS ❦\n│ !stock / !netflix / !pago / !combos\n│ !peliculas / !tramites / !canvas\n│ !reglas / !soporte / !promo\n│ !sorteo\n╰───────────\nConfigura textos con !setstock, !setpago, !setpromo, etc.',
 };
 const truths = [
   '¿Cuál es el último mensaje que te hizo reír?', '¿Qué hábito te gustaría cambiar?', '¿Cuál es tu canción más escuchada?',
@@ -71,9 +67,28 @@ function profileTarget(message, body, cmd) {
   return message.key.participant || message.key.remoteJid;
 }
 
+function profileFor(jid) {
+  const key = String(jid || '').replace(/:\d+(?=@)/, '');
+  const profile = (data.rpg[key] ||= { xp: 0, coins: 0, inventory: [], workCount: 0 });
+  if (!Array.isArray(profile.inventory)) profile.inventory = [];
+  profile.xp = Number(profile.xp) || 0;
+  profile.coins = Number(profile.coins) || 0;
+  profile.workCount = Number(profile.workCount) || 0;
+  return profile;
+}
+
+function recordMessage(message) {
+  const jid = message?.key?.remoteJid;
+  const sender = message?.key?.participant;
+  if (!jid?.endsWith('@g.us') || !sender || message.key.fromMe) return;
+  profileFor(sender).xp += 1;
+  save();
+}
+
 async function profileCommand(message, sock, reply, body, cmd) {
   const target = profileTarget(message, body, cmd);
   const number = target.split('@')[0].split(':')[0];
+  const profile = profileFor(target);
   let name = target === (message.key.participant || message.key.remoteJid)
     ? (message.pushName || 'Sin nombre')
     : 'No disponible';
@@ -82,7 +97,7 @@ async function profileCommand(message, sock, reply, body, cmd) {
     const record = known?.find?.((item) => item.jid === target || item.jid?.startsWith(`${number}@`));
     if (record?.notify) name = record.notify;
   } catch {}
-  const caption = `*Perfil de WhatsApp*\nNombre: ${name}\nNúmero: +${number}\nUsuario: @${number}`;
+  const caption = `*[LANDY]* Perfil de\n@${number}\nNombre: ${name}\nNúmero: +${number}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
   try {
     const picture = await sock.profilePictureUrl(target, 'image');
     const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
@@ -115,7 +130,7 @@ async function groupCommand(message, sock, reply, body, cmd) {
     if (!members.length) return reply('No pude leer los miembros del grupo.');
     return sock.sendMessage(jid, { text: `${text(body, cmd) || 'Llamado general'}\n\n${members.map((p) => mention(p.id)).join(' ')}`, mentions: members.map((p) => p.id) }, { quoted: message });
   }
-  if (cmd === '!reglas') return reply(chatState(jid).rules || 'No hay reglas configuradas. El dueño puede usar !setreglas texto.');
+  if (cmd === '!reglas') return reply(chatState(jid).rules || 'No hay reglas configuradas en este grupo.');
   if (cmd === '!bienvenida' || cmd === '!despedida' || cmd === '!antilink') {
     const setting = cmd.slice(1);
     const value = text(body, cmd).toLowerCase();
@@ -133,23 +148,47 @@ async function game(message, sock, reply, body, cmd) {
   if (cmd === '!personalidad') return reply(`Tu personalidad es: *${pick(personalities)}*`);
   if (cmd === '!parejas' || cmd === '!ship') {
     if (members.length < 2) return reply('Necesito al menos dos personas en el grupo.');
-    const a = pick(members), b = pick(members);
-    return reply(`Pareja del día: ${mention(a.id)} + ${mention(b.id)} 💞\nCompatibilidad: ${Math.floor(Math.random() * 101)}%`);
+    const a = pick(members);
+    const b = pick(members.filter((member) => member.id !== a.id));
+    const relation = pick(['amigos', 'novios']);
+    return sock.sendMessage(jid, {
+      text: `Pareja del día: ${mention(a.id)} + ${mention(b.id)}\nSon ${relation} con ${Math.floor(Math.random() * 101)}% de compatibilidad.`,
+      mentions: [a.id, b.id],
+    }, { quoted: message });
   }
   if (cmd === '!kiss' || cmd === '!slap') {
-    const target = pick(members);
-    return reply(`${mention(message.key.participant || jid)} ${cmd === '!kiss' ? 'le da un beso a' : 'le da una palmada amistosa a'} ${mention(target.id)}.`);
+    const actor = message.key.participant || jid;
+    const choices = members.filter((member) => member.id !== actor);
+    const target = pick(choices.length ? choices : members);
+    return sock.sendMessage(jid, {
+      text: `${mention(actor)} ${cmd === '!kiss' ? 'le da un beso a' : 'le da una palmada amistosa a'} ${mention(target.id)}.`,
+      mentions: [actor, target.id],
+    }, { quoted: message });
   }
   if (cmd === '!topkiss' || cmd === '!topslap') {
-    const list = members.slice(0, 10).map((p, i) => `${i + 1}. ${mention(p.id)}`).join('\n');
-    return reply(`${cmd === '!topkiss' ? 'Top besos' : 'Top palmadas'}:\n${list}`);
+    const top = members.slice(0, 10);
+    const list = top.map((p, i) => `${i + 1}. ${mention(p.id)}`).join('\n');
+    return sock.sendMessage(jid, {
+      text: `${cmd === '!topkiss' ? 'Top besos' : 'Top palmadas'}:\n${list}`,
+      mentions: top.map((p) => p.id),
+    }, { quoted: message });
   }
   const user = message.key.participant || jid;
-  const profile = (data.rpg[user] ||= { xp: 0, coins: 0, inventory: [] });
-  if (cmd === '!perfil') return reply(`Perfil de ${mention(user)}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.join(', ') || 'vacío'}`);
+  const profile = profileFor(user);
   if (cmd === '!aventura') { profile.xp += 10; profile.coins += 5; save(); return reply(`Aventura completada. +10 XP y +5 monedas para ${mention(user)}.`); }
-  if (cmd === '!trabajar') { profile.coins += 10; save(); return reply(`Trabajo completado. +10 monedas para ${mention(user)}.`); }
-  if (cmd === '!inventario') return reply(`Inventario de ${mention(user)}: ${profile.inventory.join(', ') || 'vacío'}`);
+  if (cmd === '!trabajar') {
+    profile.coins += 10;
+    profile.workCount += 1;
+    let reward = '';
+    if (profile.workCount % 5 === 0) {
+      const item = pick(['🍎', '💎', '🪙', '🧪', '🎁', '🌟']);
+      profile.inventory.push(item);
+      reward = ` También recibiste ${item}.`;
+    }
+    save();
+    return reply(`Trabajo completado. +10 monedas para ${mention(user)}.${reward}`);
+  }
+  if (cmd === '!inventario') return reply(`Inventario de ${mention(user)}: ${profile.inventory.length} items recolectados\n${profile.inventory.join(' ') || 'vacío'}`);
 }
 async function handler(message, sock, reply, isGroup, body) {
   const cmd = body.trim().split(/\s+/, 1)[0].toLowerCase();
@@ -159,9 +198,9 @@ async function handler(message, sock, reply, isGroup, body) {
   if (cmd === '!speedtest') return reply(`Bot activo. Memoria usada: ${(process.memoryUsage().rss / 1048576).toFixed(1)} MB.`);
   if (cmd === '!creador') return reply('Bot de Landy. Personaliza este texto en plugins/extra.js.');
   if (cmd === '!info') return reply(`Bot de Landy\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: !s y !s+a)`);
-  if (cmd === '!reglas' && !isGroup) return reply(salesStore.data.text.reglas || 'No hay reglas de venta configuradas.');
   if (isGroup && ['!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink'].includes(cmd)) return groupCommand(message, sock, reply, body, cmd);
-  if (['!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario'].includes(cmd)) return game(message, sock, reply, body, cmd);
+  if (cmd === '!perfil') return profileCommand(message, sock, reply, body, cmd);
+  if (['!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!aventura', '!trabajar', '!inventario'].includes(cmd)) return game(message, sock, reply, body, cmd);
   const downloadCommands = new Set(['!tiktok', '!ig', '!fb', '!ytmp3', '!ytmp4', '!play', '!play2']);
   if (downloadCommands.has(cmd)) {
     const url = findLink(body);
@@ -199,12 +238,10 @@ async function handler(message, sock, reply, isGroup, body) {
       return sock.sendMessage(message.key.remoteJid, { image, mimetype: 'image/png' }, { quoted: message });
     } catch (err) { return reply(err.message); }
   }
-  if (cmd === '!perfil') return profileCommand(message, sock, reply, body, cmd);
   if (cmd === '!tomp3' || cmd === '!toaudio') return convertReplyToMp3(message, sock, reply);
   if (['!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai'].includes(cmd)) return reply(`El comando ${cmd} está registrado, pero necesita configurar un proveedor externo. Define la API correspondiente en tu entorno antes de usarlo.`);
   if (['!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk'].includes(cmd)) return reply(`El comando ${cmd} está disponible como punto de integración. Para multimedia usa !s con un enlace compatible; este comando requiere una API o descargador externo configurado.`);
   if (['!tomp3', '!toaudio', '!hd', '!tts', '!tovideo', '!gifvideo', '!ff', '!ff2', '!ver', '!get', '!xxx', '!tourl', '!whatmusic', '!qc', '!qc2', '!texto', '!ssa', '!ss', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk'].includes(cmd)) return reply(`El comando ${cmd} está registrado. Responde al archivo o sticker correcto; esta función requiere implementar el conversor o servicio indicado en la configuración del bot.`);
-  if (cmd === '!sorteo') return reply(`Sorteo: ${pick(['¡Participa y mucha suerte!', 'El ganador será anunciado por el administrador.', 'Sorteo preparado.'])}`);
 }
 async function onGroupParticipantsUpdate(update, sock) {
   const jid = update?.id;
@@ -223,6 +260,7 @@ async function onGroupParticipantsUpdate(update, sock) {
 async function onMessage(message, sock) {
   const jid = message?.key?.remoteJid;
   if (!jid?.endsWith('@g.us')) return;
+  recordMessage(message);
   const state = data.chat[jid];
   if (!state?.antilink || !message.message) return;
   const body = getMessageContent(message);
@@ -232,14 +270,36 @@ async function onMessage(message, sock) {
   lastLinkWarning.set(jid, now);
   try { await sock.sendMessage(jid, { text: 'Aviso: los enlaces están restringidos en este grupo.', mentions: [message.key.participant].filter(Boolean) }, { quoted: message }); } catch {}
 }
+
+function startDailyGreeting(sock) {
+  if (greetingTimer) clearInterval(greetingTimer);
+  greetingTimer = setInterval(async () => {
+    const now = new Date();
+    if (now.getHours() !== 8 || now.getMinutes() !== 0) return;
+    let groups = {};
+    try { groups = await sock.groupFetchAllParticipating(); } catch { return; }
+    const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    for (const jid of Object.keys(groups || {})) {
+      const state = chatState(jid);
+      if (getSetting('dailyGreeting') !== true || state.dailyGreetingSent === day) continue;
+      try {
+        await sock.sendMessage(jid, { text: '*[bot]* 8:00 AM: hola a todos' });
+        state.dailyGreetingSent = day;
+        save();
+      } catch {}
+    }
+  }, 30 * 1000);
+  greetingTimer.unref?.();
+}
 module.exports = {
   command: '!menu',
   aliases: [
-    '!ayuda', '!help', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree', '!menuventas',
+    '!ayuda', '!help', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
     '!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink', '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario',
-    '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk', '!sorteo',
+    '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk',
   ],
   handler,
   onGroupParticipantsUpdate,
   onMessage,
+  startDailyGreeting,
 };

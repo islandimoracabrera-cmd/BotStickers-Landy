@@ -1,76 +1,57 @@
-# Ampliación del Bot de WhatsApp
+# Comandos actuales de BotStickers-Landy
 
-El prefijo de todos los comandos es `#`.
+El prefijo oficial es `!`. Los aliases antiguos con `#` ya no forman parte de la documentación ni de la configuración recomendada.
 
-## Comandos locales incluidos
+## Información y menús
 
-- Información: `!menu`, `!ping`, `!speedtest`, `!creador`, `!info`.
-- Menús: `!menugrupo`, `!menuaudio`, `!menurpg`, `!menuowner`, `!menufree`, `!menuventas`.
-- Grupo: `!grupo`, `!admins`, `!tagall`, `!reglas`, `!bienvenida on/off`, `!despedida on/off`, `!antilink on/off`.
-- Juegos: `!verdad`, `!reto`, `!personalidad`, `!parejas`, `!ship`, `!kiss`, `!topkiss`, `!slap`, `!topslap`.
-- RPG básico: `!perfil`, `!aventura`, `!trabajar`, `!inventario`.
-- Ventas: `!stock`, `!netflix`, `!pago`, `!combos`, `!peliculas`, `!tramites`, `!canvas`, `!reglas`, `!soporte`, `!promo`.
-- Facturas: `!addfactura cliente | concepto | monto`, `!delfactura ID`, `!facpaga ID`, `!verfac [ID]`.
-- Stickers: usa `!s` para fotos/videos y `!s+a` para videos con audio; también existen `!qc`, `!qc2` y `!texto` para texto sobre el sticker.
-- Conversión de stickers: se mantienen los comandos existentes y se agregan `!tovideo` y `!gifvideo`.
+`!menu`, `!ping`, `!speedtest`, `!creador`, `!info`, `!menugrupo`, `!menuaudio`, `!menurpg`, `!menuowner`, `!menufree`.
 
-## Configuración de ventas
+## Perfil, RPG y minijuegos
 
-Solo el dueño debe usar los comandos `!set...`:
+- `!perfil` o `!perfil @usuario`: muestra foto pública, nombre, número, usuario etiquetado, XP (mensajes enviados en el grupo), monedas e inventario contado.
+- `!aventura`, `!trabajar`, `!inventario`.
+- `!verdad`, `!reto`, `!personalidad`, `!parejas`, `!ship`, `!kiss`, `!slap`, `!topkiss`, `!topslap`.
+- `!parejas` y `!ship` eligen dos integrantes distintos al azar, los mencionan y muestran una relación aleatoria de amigos o novios con porcentaje aleatorio.
+- Cada quinta ejecución de `!trabajar` entrega un objeto emoji y lo guarda en el inventario.
+
+## Grupos
+
+`!grupo`, `!admins`, `!tagall`, `!reglas`, `!bienvenida on/off`, `!despedida on/off`, `!antilink on/off`.
+
+`!sacar @integrante` solo lo puede usar el dueño. El bot debe ser administrador del grupo.
+
+## Stickers y conversiones
+
+`!s` convierte foto o video en sticker; `!s+a` convierte video con sonido; `!texto`, `!qc` y `!qc2` agregan texto al medio respondido. También están `!toimg`, `!tomp4`, `!tovideo`, `!gifvideo`, `!tomp3` y `!toaudio` según el tipo de medio.
+
+Por seguridad, los integrantes no pueden usar `!s`, `!s+a` ni `!texto` hasta que el dueño active `!stickers on`.
+
+## Descargas
+
+`!ytmp3`, `!ytmp4`, `!tiktok`, `!fb`, `!ig`, `!play` y `!play2` usan enlaces públicos compatibles. El dueño debe activar el acceso de integrantes con `!descargas on`.
+
+En Termux instala las dependencias necesarias con `pkg install -y ffmpeg python` y `pkg install -y yt-dlp`; para Instagram puede ser necesario `pip install instaloader`. El bot valida enlaces, aplica límites de tamaño y elimina temporales al terminar. No se deben usar enlaces privados ni contenido que infrinja derechos.
+
+## IA
+
+`!chat`, `!chatgpt`, `!gemini` y `!dalle` funcionan solo con las variables de entorno correspondientes, por ejemplo `OPENAI_API_KEY` y `GEMINI_API_KEY`. Nunca publiques esas claves.
+
+## Controles exclusivos del dueño
 
 ```text
-!setstock Texto del stock
-!setnetflix Texto sobre Netflix
-!setpago Métodos de pago
-!setcombos Lista de combos
-!setpeliculas Catálogo de películas
-!settramites Servicios disponibles
-!setcanvas Información de Canva/canvas
-!setreglas Reglas de venta
-!setsoporte Contacto de soporte
-!setpromo Promoción actual
+!grupos on/off       Activar o desactivar grupos
+!privado on/off      Activar o desactivar chats privados
+!limite on/off       Activar o desactivar límites de uso
+!stickers on/off     Permitir o bloquear stickers para integrantes
+!descargas on/off    Permitir o bloquear descargas para integrantes
+!saludo on/off       Activar o desactivar el saludo diario de las 8:00 AM
+!listagrupos         Listar grupos
+!permitir <número>   Permitir un grupo
+!quitar <número>     Quitar un grupo permitido
+!sacar @usuario      Expulsar un integrante; el bot debe ser administrador
+!paquete ...         Cambiar paquete y autor de stickers
 ```
 
-Los datos se guardan en `data/sales.json`. El RPG y la configuración de grupos se guardan en `data/bot-data.json`.
+El saludo automático es exactamente `*[bot]* 8:00 AM: hola a todos`. Usa la zona horaria configurada en Termux/Android y evita repetirlo dos veces el mismo día.
 
-## Automatizaciones de grupo
-
-Primero activa la función dentro del grupo:
-
-```text
-!bienvenida on
-!despedida on
-!antilink on
-```
-
-La automatización anti-enlaces actualmente avisa sobre enlaces; no elimina mensajes automáticamente. Para eliminar mensajes se debe comprobar que el bot sea administrador y añadir una política explícita por grupo.
-
-## Comandos con servicios externos
-
-Los siguientes comandos están registrados y responden con instrucciones de configuración, pero no se conectan a servicios inventados ni envían contenido a terceros automáticamente:
-
-- IA: `!gemini`, `!chatgpt`, `!dalle`, `!vision`, `!vision2`, `!luminai`.
-- Descargas/búsqueda: `!play`, `!play2`, `!ytmp3`, `!ytmp4`, `!tiktok`, `!fb`, `!ig`, `!spotify`, `!mediafire`, `!apk`, `!x`, `!twitter`, `!tw`, `!pixai`, `!tiktoksearch`, `!yts`, `!tiktokstalk`.
-- Herramientas adicionales: `!tomp3`, `!toaudio`, `!hd`, `!tts`, `!tourl`, `!whatmusic` y comandos de colección de stickers.
-
-Para convertir medios desde un enlace, la opción funcional incluida es `!s <enlace>`, usando `yt-dlp` o `instaloader` según el sitio. Para IA, TTS, hosting de archivos o búsquedas se necesita elegir un proveedor y configurar sus credenciales; no se recomienda usar APIs públicas desconocidas.
-
-## Instalación en Termux
-
-Desde la carpeta del proyecto:
-
-```bash
-pkg update -y
-pkg install -y nodejs-lts ffmpeg
-npm install
-bash start.sh
-```
-
-Para enlaces:
-
-```bash
-pkg install -y yt-dlp python
-pip install instaloader
-```
-
-No copies `baileys_auth_info`, `config/owners.json` ni los archivos de sesión al repositorio público.
+No se incluyen comandos de ventas, facturas, catálogos ni archivos de ventas.

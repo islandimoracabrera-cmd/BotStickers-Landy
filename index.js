@@ -20,7 +20,7 @@ installFluentFfmpegQueue();
 
 const commands = new Map();
 const commandSources = new Map();
-for (const name of ['stickers', 'toimg', 'tomp4', 'namesticker', 'recortar', 'owner', 'extra', 'sales']) {
+for (const name of ['stickers', 'toimg', 'tomp4', 'namesticker', 'recortar', 'owner', 'extra']) {
   const plugin = require(`./plugins/${name}`);
   for (const c of [plugin.command, ...(plugin.aliases || [])]) {
     if (!/^[#!][^\s]+$/.test(c)) throw new Error(`Comando inválido en ${name}: ${c}`);
@@ -30,6 +30,8 @@ for (const name of ['stickers', 'toimg', 'tomp4', 'namesticker', 'recortar', 'ow
   }
 }
 const extraPlugin = require('./plugins/extra');
+const DOWNLOAD_ACCESS = new Set(['!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!play', '!play2']);
+const STICKER_ACCESS = new Set(['!s', '!s+a', '!texto']);
 
 const AUTH_DIR = path.join(__dirname, 'baileys_auth_info');
 const QR_FILE = path.join(__dirname, 'qr.txt');
@@ -211,6 +213,15 @@ async function handleMessage(message) {
     }
   };
 
+  if (!owner && isGroup && DOWNLOAD_ACCESS.has(cmd) && getSetting('downloads') !== true) {
+    await reply('Las descargas están desactivadas. El dueño puede activarlas con !descargas on.');
+    return;
+  }
+  if (!owner && isGroup && STICKER_ACCESS.has(cmd) && getSetting('stickers') !== true) {
+    await reply('Los stickers están desactivados. El dueño puede activarlos con !stickers on.');
+    return;
+  }
+
   const limit = getSetting('rateLimit') === false ? { limited: false } : checkRateLimit(senderId, {
     chatId,
     isGroup,
@@ -365,6 +376,7 @@ async function connectToWhatsApp() {
         try { fs.unlinkSync(QR_FILE); } catch {}
         logger.info('Bot Conectado');
         startTempCleaner();
+        extraPlugin.startDailyGreeting?.(currentSock);
       }
     });
 

@@ -20,6 +20,13 @@ Qué hace el bot:
   !quitar <número>           (solo el dueño) quita un grupo de los
                              permitidos
 
+  !stickers on / off       (solo el dueño) permite o bloquea stickers
+  !descargas on / off      (solo el dueño) permite o bloquea descargas
+  !saludo on / off         (solo el dueño) activa el saludo diario a las 8:00 AM
+  !sacar @integrante       (solo el dueño) expulsa si el bot es administrador
+  !perfil @integrante      muestra foto, nombre, XP, monedas e inventario
+  !parejas                 etiqueta a dos integrantes aleatorios
+
 Envía la foto o el video con el comando escrito, o responde a un mensaje
 con el comando.
 

@@ -2,7 +2,16 @@ const fs = require('fs');
 const path = require('path');
 
 const SETTINGS_FILE = path.join(__dirname, 'settings.json');
-const DEFAULTS = { groups: true, private: true, rateLimit: true, allowedGroups: [], packName: null, packAuthor: null };
+const DEFAULTS = {
+  groups: true,
+  private: true,
+  rateLimit: true,
+  stickers: false,
+  downloads: false,
+  allowedGroups: [],
+  packName: null,
+  packAuthor: null,
+};
 
 function load() {
   try {
