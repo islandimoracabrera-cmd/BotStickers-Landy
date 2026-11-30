@@ -130,6 +130,16 @@ function profileFor(jid) {
   return profile;
 }
 
+function cleanJid(jid) {
+  return String(jid || '').replace(/:\d+(?=@)/, '');
+}
+
+function participantMatches(participant, target) {
+  return cleanJid(participant?.id) === cleanJid(target)
+    || cleanJid(participant?.jid) === cleanJid(target)
+    || String(participant?.phoneNumber || '').replace(/\D/g, '') === String(target || '').split('@')[0].replace(/\D/g, '');
+}
+
 function recordMessage(message) {
   const jid = message?.key?.remoteJid;
   const sender = message?.key?.participant;
@@ -139,18 +149,27 @@ function recordMessage(message) {
 }
 
 async function profileCommand(message, sock, reply, body, cmd) {
-  const target = profileTarget(message, body, cmd);
-  const number = target.split('@')[0].split(':')[0];
+  const requested = profileTarget(message, body, cmd);
+  const group = message.key.remoteJid?.endsWith('@g.us') ? await groupMetadata(sock, message.key.remoteJid) : null;
+  const member = group?.participants?.find((item) => participantMatches(item, requested));
+  const target = cleanJid(member?.id || requested);
   const profile = profileFor(target);
-  let name = target === (message.key.participant || message.key.remoteJid)
-    ? (message.pushName || 'Sin nombre')
-    : 'No disponible';
-  try {
-    const known = await sock.onWhatsApp(number);
-    const record = known?.find?.((item) => item.jid === target || item.jid?.startsWith(`${number}@`));
-    if (record?.notify) name = record.notify;
-  } catch {}
-  const caption = `*[LANDY]* Perfil de\n@${number}\nNombre: ${name}\nNúmero: +${number}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
+  const rawPhone = member?.phoneNumber || (target.endsWith('@s.whatsapp.net') ? target.split('@')[0] : '');
+  let number = String(rawPhone).replace(/\D/g, '');
+  let name = member?.name || member?.notify || member?.verifiedName || member?.vname || '';
+  if (!name && cleanJid(target) === cleanJid(message.key.participant)) name = message.pushName || '';
+  if (number) {
+    try {
+      const known = await sock.onWhatsApp(number);
+      const record = known?.find?.((item) => item?.jid && item.jid.split('@')[0] === number);
+      if (record?.notify) name ||= record.notify;
+      if (record?.jid?.endsWith('@s.whatsapp.net')) number = record.jid.split('@')[0];
+    } catch {}
+  }
+  const displayName = name || 'Sin nombre disponible';
+  const phone = number ? `+${number}` : 'No disponible desde este grupo';
+  const userMention = mention(target);
+  const caption = `*[LANDY]* Perfil de ${userMention}\nNombre: ${displayName}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
   try {
     const picture = await sock.profilePictureUrl(target, 'image');
     const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
@@ -163,7 +182,10 @@ async function profileCommand(message, sock, reply, body, cmd) {
       }, { quoted: message });
     }
   } catch {}
-  return reply(`${caption}\nNo tiene una foto de perfil pública o WhatsApp no permitió consultarla.`);
+  return sock.sendMessage(message.key.remoteJid, {
+    text: `${caption}\nFoto: no es pública o WhatsApp no permitió consultarla.`,
+    mentions: [target],
+  }, { quoted: message });
 }
 
 async function groupMetadata(sock, jid) {
