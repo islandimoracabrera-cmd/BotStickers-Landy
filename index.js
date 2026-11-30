@@ -6,7 +6,7 @@ const pino = require('pino');
 const qrcode = require('qrcode-terminal');
 const logger = require('./utils/logger');
 require('./utils/quietSignal').installQuietSignal();
-const { getMessageContent } = require('./utils/common');
+const { getMessageContent, sendReaction } = require('./utils/common');
 const { checkRateLimit, rateLimitMessage, HEAVY_COMMANDS, STICKER_COMMANDS } = require('./utils/rateLimit');
 const { isOwner, isOwnerMessage, addOwner, OWNERS } = require('./config/owner');
 const { isChatAllowed, getSetting } = require('./config/settings');
@@ -154,6 +154,35 @@ function trackSentMessages(s) {
   };
 }
 
+function startLoadingReaction(message, sock) {
+  let active = true;
+  let shown = false;
+  let emoji = '⌛';
+  let timer = null;
+  let interval = null;
+
+  const update = async () => {
+    if (!active) return;
+    const current = emoji;
+    emoji = emoji === '⌛' ? '⏳' : '⌛';
+    await sendReaction(sock, message, current);
+  };
+
+  timer = setTimeout(() => {
+    if (!active) return;
+    shown = true;
+    update();
+    interval = setInterval(update, 1000);
+  }, 700);
+
+  return async (success = true) => {
+    active = false;
+    clearTimeout(timer);
+    if (interval) clearInterval(interval);
+    if (shown) await sendReaction(sock, message, success ? '✅' : '❌');
+  };
+}
+
 async function handleMessage(message) {
   if (!message?.message) return;
   const fromMe = !!message.key.fromMe;
@@ -196,7 +225,14 @@ async function handleMessage(message) {
 
   try {
     const run = () => plugin.handler(message, sock, reply, isGroup, body);
-    await (owner ? runWithPriority(run) : run());
+    const stopLoading = STICKER_COMMANDS.has(cmd) ? null : startLoadingReaction(message, sock);
+    try {
+      await (owner ? runWithPriority(run) : run());
+      if (stopLoading) await stopLoading(true);
+    } catch (e) {
+      if (stopLoading) await stopLoading(false);
+      throw e;
+    }
   } catch (e) {
     logger.error(`Error ejecutando ${cmd}: ${e?.stack || e}`);
   }

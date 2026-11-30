@@ -99,6 +99,11 @@ https://github.com/user-attachments/assets/dbd03b35-76f3-4806-a1fa-f1958b2dbc60
 
 ## Comandos
 
+Si una acción tarda más de un instante, el bot reacciona con `⌛` y alterna
+con `⏳` cada segundo mientras trabaja. Al terminar muestra `✅`; si ocurre
+un error muestra `❌`. Los stickers mantienen sus propias reacciones de
+progreso.
+
 | Comando | Qué hace |
 | --- | --- |
 | `!s` | Convierte una foto o video en sticker |
