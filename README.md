@@ -159,7 +159,7 @@ chats privados.
 
 El número de `!permitir` y `!quitar` es el que aparece en `!listagrupos`.
 También puedes mandar `!permitir` o `!quitar` dentro del grupo, sin número.
-Si no hay grupos permitidos, el bot funciona en todos.
+Si no hay grupos permitidos, el bot no responde en ningún grupo. Debes usar `!permitir` para activar cada grupo.
 
 Si no usas `!paquete`, los stickers salen con el paquete OPglobalBOT y con el
 nombre de quien los hizo como autor. Con `!paquete` todos salen con el

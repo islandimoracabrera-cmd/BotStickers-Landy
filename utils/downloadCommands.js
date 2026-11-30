@@ -34,6 +34,15 @@ function run(bin, args) {
   });
 }
 
+async function removeTempOutputs(base) {
+  const dir = path.dirname(base);
+  const prefix = `${path.basename(base)}.`;
+  const names = await fs.readdir(dir).catch(() => []);
+  await Promise.all(names
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => fs.unlink(path.join(dir, name)).catch(() => {})));
+}
+
 async function downloadYoutube(url, audio = false) {
   const base = filepathTemp(audio ? 'download_audio' : 'download_video', '');
   const args = [
@@ -56,6 +65,7 @@ async function downloadYoutube(url, audio = false) {
     if (stat.size > MAX_BYTES) throw new Error('El archivo pesa más de 50MB.');
     return { file, isVideo: !audio, isAudio: audio };
   } catch (err) {
+    await removeTempOutputs(base);
     if (err.code === 'ENOENT') throw new Error(`Falta yt-dlp. Instálalo con: ${YTDLP_INSTALL}`);
     if (err.killed) throw new Error('La descarga tardó demasiado.');
     const detail = String(err.stderr || err.message || '').toLowerCase();

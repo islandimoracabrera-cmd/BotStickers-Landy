@@ -54,7 +54,7 @@ async function listGroups(sock, reply) {
   const lines = groups.map((g, i) => `${i + 1}. ${g.name}${allowed.includes(g.id) ? ' ✅' : ''}`);
   let footer = allowed.length
     ? '✅ = el bot funciona ahí. Usa "!permitir <número>" o "!quitar <número>".'
-    : 'El bot funciona en todos los grupos. Usa "!permitir <número>" para que solo funcione en los que elijas.';
+    : 'No hay grupos permitidos. Usa "!permitir <número>" para activar uno.';
   if (getSetting('groups') === false) footer = 'Ahora el bot no funciona en ningún grupo. Usa "!grupos on" para encenderlo.';
   return reply(`Grupos donde está el bot:\n${lines.join('\n')}\n\n${footer}`);
 }
@@ -94,7 +94,7 @@ async function remove(sock, reply, message, isGroup, arg) {
   if (!removeGroup(group.id)) return reply(`"${group.name}" no estaba en los grupos permitidos.`);
   return reply(getSetting('allowedGroups').length
     ? `Listo, el bot ya no funciona en "${group.name}".`
-    : `Listo, quité "${group.name}". Ya no hay grupos elegidos, así que el bot funciona en todos los grupos.`);
+    : `Listo, quité "${group.name}". Ya no hay grupos permitidos.`);
 }
 
 async function removeMember(sock, reply, message, isGroup, body) {

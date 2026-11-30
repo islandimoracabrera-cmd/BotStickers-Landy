@@ -59,7 +59,7 @@ function removeGroup(id) {
 function isChatAllowed(isGroup, chatId) {
   if (!isGroup) return settings.private !== false;
   if (settings.groups === false) return false;
-  return !settings.allowedGroups.length || settings.allowedGroups.includes(chatId);
+  return settings.allowedGroups.includes(chatId);
 }
 
 module.exports = { getSetting, setSetting, allowGroup, removeGroup, isChatAllowed };
