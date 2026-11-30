@@ -262,7 +262,7 @@ async function profileCommand(message, sock, reply, body, cmd) {
       return sock.sendMessage(message.key.remoteJid, {
         image: Buffer.from(await response.arrayBuffer()),
         mimetype: 'image/jpeg',
-        caption,
+        caption: `${caption}\nFoto: imagen de perfil adjunta`,
         mentions: [target],
       }, { quoted: message });
     }
