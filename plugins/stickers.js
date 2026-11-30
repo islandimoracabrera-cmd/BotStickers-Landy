@@ -148,7 +148,7 @@ function buildDrawtextFilter(text) {
 }
 
 function parseOverlayText(body) {
-  const command = '[#!](?:s|sticker|stiker|qc2?|texto)(?:ticker|tiker|\+a)?';
+  const command = '[#!](?:s|sticker|stiker|qc2?|texto)(?:ticker|tiker|\\+a)?';
   const match = body.match(new RegExp(`^${command}\\s+["“”]([^"“”]+)["“”]`, 'iu'))
     || body.match(new RegExp(`^${command}\\s+(.+)`, 'iu'));
   return match?.[1]?.trim() || null;
