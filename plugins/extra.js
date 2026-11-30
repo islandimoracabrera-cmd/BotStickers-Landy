@@ -39,7 +39,7 @@ const menu = `╭━━━━━━━━━━━━━━━━━━━━╮
 ❖ *Prefijo:* !
 ❖ *Acceso:* dueño y cuenta del bot
 
-╭─❦ *INFORMACIÓN*
+╭─❦ *INFORMACIÓN* ❦
 │ ✦ !cm1 — comandos públicos
 │ ✦ !ping — estado del bot
 │ ✦ !speedtest — memoria usada
@@ -47,59 +47,101 @@ const menu = `╭━━━━━━━━━━━━━━━━━━━━╮
 │ ✦ !info — información técnica
 ╰──────────────❦
 
-╭─❦ *MENÚS ESPECIALES*
-│ ✦ !menugrupo   ✦ !menuaudio
-│ ✦ !menurpg     ✦ !menuowner
+╭─❦ *MENÚS ESPECIALES* ❦
+│ ✦ !menugrupo
+│ ✦ !menuaudio
+│ ✦ !menurpg
+│ ✦ !menuowner
 │ ✦ !menufree
 ╰──────────────❦
 
-╭─❦ *COMANDOS DE GRUPO*
+╭─❦ *COMANDOS DE GRUPO* ❦
 │ ✦ !grupo — datos del grupo
 │ ✦ !admins — ver administradores
 │ ✦ !tagall — mencionar integrantes
 │ ✦ !reglas — ver las reglas
-│ ✦ !bienvenida  ✦ !despedida
-│ ✦ !antilink
+│ ✦ !bienvenida on/off
+│ ✦ !despedida on/off
+│ ✦ !antilink on/off
 ╰──────────────❦
 
-╭─❦ *JUEGOS Y RPG*
-│ ✦ !verdad  ✦ !reto  ✦ !personalidad
-│ ✦ !parejas  ✦ !ship  ✦ !kiss  ✦ !slap
-│ ✦ !topkiss  ✦ !topslap
+╭─❦ *JUEGOS Y RPG* ❦
+│ ✦ !verdad
+│ ✦ !reto
+│ ✦ !personalidad
+│ ✦ !parejas
+│ ✦ !ship
+│ ✦ !kiss
+│ ✦ !slap
+│ ✦ !topkiss
+│ ✦ !topslap
 │ ✦ !car 1-5 — carrera de carros
-│ ✦ !perfil  ✦ !aventura  ✦ !trabajar
+│ ✦ !perfil
+│ ✦ !aventura
+│ ✦ !trabajar
 │ ✦ !inventario
 ╰──────────────❦
 
-╭─❦ *STICKERS*
-│ ✦ !s  ✦ !sticker  ✦ !stiker
-│ ✦ !s+a  ✦ !qc  ✦ !qc2  ✦ !texto
+╭─❦ *STICKERS* ❦
+│ ✦ !s
+│ ✦ !sticker
+│ ✦ !stiker
+│ ✦ !s+a
+│ ✦ !qc
+│ ✦ !qc2
+│ ✦ !texto
 │ ✦ !s-name — nombre del sticker
 ╰──────────────❦
 
-╭─❦ *CONVERSIONES*
-│ ✦ !toimg  ✦ !stickertoimg  ✦ !s2img
-│ ✦ !tomp4  ✦ !stickertovideo  ✦ !s2mp4
-│ ✦ !tovideo  ✦ !gifvideo
-│ ✦ !recortar  ✦ !1:1  ✦ !1x1  ✦ !square
-│ ✦ !tomp3  ✦ !toaudio
+╭─❦ *CONVERSIONES* ❦
+│ ✦ !toimg
+│ ✦ !stickertoimg
+│ ✦ !s2img
+│ ✦ !tomp4
+│ ✦ !stickertovideo
+│ ✦ !s2mp4
+│ ✦ !tovideo
+│ ✦ !gifvideo
+│ ✦ !recortar
+│ ✦ !1:1
+│ ✦ !1x1
+│ ✦ !square
+│ ✦ !tomp3
+│ ✦ !toaudio
 ╰──────────────❦
 
-╭─❦ *DESCARGAS*
-│ ✦ !play  ✦ !play2  ✦ !ytmp3  ✦ !ytmp4
-│ ✦ !tiktok  ✦ !fb  ✦ !ig
+╭─❦ *DESCARGAS* ❦
+│ ✦ !play
+│ ✦ !play2
+│ ✦ !ytmp3
+│ ✦ !ytmp4
+│ ✦ !tiktok
+│ ✦ !fb
+│ ✦ !ig
 ╰──────────────❦
 
-╭─❦ *ADMINISTRACIÓN DEL DUEÑO*
-│ ✦ !activar  ✦ !desactivar
-│ ✦ !grupos on/off  ✦ !privado on/off
-│ ✦ !limite on/off  ✦ !stickers  ✦ !descargas
-│ ✦ !saludo on/off  ✦ !newactivar  ✦ !newdesactivar
-│ ✦ !listagrupos  ✦ !permitir  ✦ !quitar
-│ ✦ !sacar @usuario  ✦ !paquete
+╭─❦ *ADMINISTRACIÓN DEL DUEÑO* ❦
+│ ✦ !activar
+│ ✦ !desactivar
+│ ✦ !grupos on/off
+│ ✦ !privado on/off
+│ ✦ !limite on/off
+│ ✦ !stickers
+│ ✦ !descargas
+│ ✦ !saludo on/off
+│ ✦ !newactivar
+│ ✦ !newdesactivar
+│ ✦ !listagrupos
+│ ✦ !permitir
+│ ✦ !quitar
+│ ✦ !sacar @usuario
+│ ✦ !paquete
 │ ✦ !dinamica norte|sur|us
-│ ✦ !cerrarchat  ✦ !abrirchat  ✦ !nombregp
-│ ✦ !promover @usuario  ✦ !degradar @usuario
+│ ✦ !cerrarchat
+│ ✦ !abrirchat
+│ ✦ !nombregp
+│ ✦ !promover @usuario
+│ ✦ !degradar @usuario
 │ ✦ !linkgrupo
 ╰──────────────❦
 
