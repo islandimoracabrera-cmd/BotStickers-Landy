@@ -31,57 +31,85 @@ const textOfQuoted = (message) => {
 const chatState = (jid) => (data.chat[jid] ||= {});
 const save = () => store.save();
 
-const menu = `╭━━━━━━━━━━━━━━━━━━╮
-   ❦ MENÚ COMPLETO ❦
-╰━━━━━━━━━━━━━━━━━━╯
+const menu = `╭━━━━━━━━━━━━━━━━━━━━╮
+│      *BOT DE LANDY*      │
+│       *MENÚ COMPLETO*    │
+╰━━━━━━━━━━━━━━━━━━━━╯
 
-❦ *Prefijo oficial:* !
-❦ *Este menú:* solo dueño y cuenta del bot
+❖ *Prefijo:* !
+❖ *Acceso:* dueño y cuenta del bot
 
-╭──❦ *INFORMACIÓN Y MENÚS*
-│ !cm1  !ping  !speedtest  !creador  !info
-│ !menugrupo  !menuaudio  !menurpg  !menuowner  !menufree
-╰───────────❦
+╭─❦ *INFORMACIÓN*
+│ ✦ !cm1 — comandos públicos
+│ ✦ !ping — estado del bot
+│ ✦ !speedtest — memoria usada
+│ ✦ !creador — información del creador
+│ ✦ !info — información técnica
+╰──────────────❦
 
-╭──❦ *GRUPO*
-│ !grupo  !admins  !tagall  !reglas
-│ !bienvenida  !despedida  !antilink
-╰───────────❦
+╭─❦ *MENÚS ESPECIALES*
+│ ✦ !menugrupo   ✦ !menuaudio
+│ ✦ !menurpg     ✦ !menuowner
+│ ✦ !menufree
+╰──────────────❦
 
-╭──❦ *JUEGOS Y RPG*
-│ !verdad  !reto  !personalidad  !parejas  !ship
-│ !kiss  !slap  !topkiss  !topslap  !car 1-5
-│ !perfil  !aventura  !trabajar  !inventario
-╰───────────❦
+╭─❦ *COMANDOS DE GRUPO*
+│ ✦ !grupo — datos del grupo
+│ ✦ !admins — ver administradores
+│ ✦ !tagall — mencionar integrantes
+│ ✦ !reglas — ver las reglas
+│ ✦ !bienvenida  ✦ !despedida
+│ ✦ !antilink
+╰──────────────❦
 
-╭──❦ *STICKERS Y CONVERSIONES*
-│ !s  !sticker  !stiker  !s+a  !qc  !qc2  !texto
-│ !toimg  !stickertoimg  !s2img
-│ !tomp4  !stickertovideo  !s2mp4  !tovideo  !gifvideo
-│ !recortar  !1:1  !1x1  !square  !s-name
-│ !tomp3  !toaudio
-╰───────────❦
+╭─❦ *JUEGOS Y RPG*
+│ ✦ !verdad  ✦ !reto  ✦ !personalidad
+│ ✦ !parejas  ✦ !ship  ✦ !kiss  ✦ !slap
+│ ✦ !topkiss  ✦ !topslap
+│ ✦ !car 1-5 — carrera de carros
+│ ✦ !perfil  ✦ !aventura  ✦ !trabajar
+│ ✦ !inventario
+╰──────────────❦
 
-╭──❦ *DESCARGAS*
-│ !play  !play2  !ytmp3  !ytmp4
-│ !tiktok  !fb  !ig
-╰───────────❦
+╭─❦ *STICKERS*
+│ ✦ !s  ✦ !sticker  ✦ !stiker
+│ ✦ !s+a  ✦ !qc  ✦ !qc2  ✦ !texto
+│ ✦ !s-name — nombre del sticker
+╰──────────────❦
 
-╭──❦ *IA*
-│ !chat  !chatgpt  !gemini  !dalle
-╰───────────❦
+╭─❦ *CONVERSIONES*
+│ ✦ !toimg  ✦ !stickertoimg  ✦ !s2img
+│ ✦ !tomp4  ✦ !stickertovideo  ✦ !s2mp4
+│ ✦ !tovideo  ✦ !gifvideo
+│ ✦ !recortar  ✦ !1:1  ✦ !1x1  ✦ !square
+│ ✦ !tomp3  ✦ !toaudio
+╰──────────────❦
 
-╭──❦ *ADMINISTRACIÓN DEL DUEÑO*
-│ !activar  !desactivar  !grupos on/off  !privado on/off
-│ !limite on/off  !stickers  !descargas  !saludo on/off
-│ !newactivar  !newdesactivar  !listagrupos
-│ !permitir  !quitar  !sacar @usuario  !paquete
-│ !dinamica norte|sur|us
-│ !cerrarchat  !abrirchat  !nombregp
-│ !promover @usuario  !degradar @usuario  !linkgrupo
-╰───────────❦
+╭─❦ *DESCARGAS*
+│ ✦ !play  ✦ !play2  ✦ !ytmp3  ✦ !ytmp4
+│ ✦ !tiktok  ✦ !fb  ✦ !ig
+╰──────────────❦
 
-Los integrantes deben usar !cm1 para ver los comandos públicos.`;
+╭─❦ *INTELIGENCIA ARTIFICIAL*
+│ ✦ !chat  ✦ !chatgpt  ✦ !gemini  ✦ !dalle
+╰──────────────❦
+
+╭─❦ *ADMINISTRACIÓN DEL DUEÑO*
+│ ✦ !activar  ✦ !desactivar
+│ ✦ !grupos on/off  ✦ !privado on/off
+│ ✦ !limite on/off  ✦ !stickers  ✦ !descargas
+│ ✦ !saludo on/off  ✦ !newactivar  ✦ !newdesactivar
+│ ✦ !listagrupos  ✦ !permitir  ✦ !quitar
+│ ✦ !sacar @usuario  ✦ !paquete
+│ ✦ !dinamica norte|sur|us
+│ ✦ !cerrarchat  ✦ !abrirchat  ✦ !nombregp
+│ ✦ !promover @usuario  ✦ !degradar @usuario
+│ ✦ !linkgrupo
+╰──────────────❦
+
+╭━━━━━━━━━━━━━━━━━━━━╮
+│ Usa *!cm1* para ver los comandos públicos. │
+╰━━━━━━━━━━━━━━━━━━━━╯`;
 const menus = {
   '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !tagall\n│ !admins\n│ !grupo\n│ !cerrarchat / !abrirchat\n│ !nombregp\n│ !promover / !degradar\n╰───────────',
   '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n╰───────────',
