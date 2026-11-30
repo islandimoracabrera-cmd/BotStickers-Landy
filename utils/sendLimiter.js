@@ -7,6 +7,9 @@ const STICKER_PER_MIN = 20;
 const STICKER_GAP_MS = [1000, 3000];
 const GENERAL_GAP_MS = [250, 750];
 const DROP_REACTIONS_AT = 15;
+const GLOBAL_PER_HOUR = 160;
+const LARGE_GROUP_PER_HOUR = 80;
+const HOUR_MS = 60 * 60 * 1000;
 
 const lanes = global.__sendLimiter || (global.__sendLimiter = {
   sticker: { queue: [], running: false, lastAt: 0, sent: [], gap: STICKER_GAP_MS, perMin: STICKER_PER_MIN },
@@ -15,6 +18,31 @@ const lanes = global.__sendLimiter || (global.__sendLimiter = {
 
 const rand = ([min, max]) => min + Math.random() * (max - min);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const quota = global.__sendQuota || (global.__sendQuota = { all: [], largeGroups: new Map() });
+
+function prune(now) {
+  while (quota.all.length && now - quota.all[0] >= HOUR_MS) quota.all.shift();
+  for (const [jid, timestamps] of quota.largeGroups) {
+    while (timestamps.length && now - timestamps[0] >= HOUR_MS) timestamps.shift();
+    if (!timestamps.length) quota.largeGroups.delete(jid);
+  }
+}
+
+async function reserveQuota(jid, getGroupSize) {
+  const now = Date.now();
+  prune(now);
+  if (quota.all.length >= GLOBAL_PER_HOUR) return false;
+  let large = false;
+  if (jid?.endsWith('@g.us') && getGroupSize) {
+    try { large = Number(await getGroupSize(jid)) > 50; } catch {}
+  }
+  const group = large ? (quota.largeGroups.get(jid) || []) : null;
+  if (group && group.length >= LARGE_GROUP_PER_HOUR) return false;
+  quota.all.push(now);
+  if (group) group.push(now), quota.largeGroups.set(jid, group);
+  return true;
+}
 
 async function pump(lane) {
   if (lane.running) return;
@@ -69,17 +97,21 @@ function kindOfMessage(message) {
   return 'general';
 }
 
-function installSendLimiter(sock) {
+function installSendLimiter(sock, { getGroupSize } = {}) {
   if (!sock || sock.__sendLimited) return sock;
   sock.__sendLimited = true;
 
   const sendMessage = sock.sendMessage.bind(sock);
-  sock.sendMessage = (jid, content, options) =>
-    schedule(kindOfContent(content), () => sendMessage(jid, content, options));
+  sock.sendMessage = async (jid, content, options) => {
+    if (!await reserveQuota(jid, getGroupSize)) return undefined;
+    return schedule(kindOfContent(content), () => sendMessage(jid, content, options));
+  };
 
   const relayMessage = sock.relayMessage.bind(sock);
-  sock.relayMessage = (jid, message, options) =>
-    schedule(kindOfMessage(message), () => relayMessage(jid, message, options));
+  sock.relayMessage = async (jid, message, options) => {
+    if (!await reserveQuota(jid, getGroupSize)) return undefined;
+    return schedule(kindOfMessage(message), () => relayMessage(jid, message, options));
+  };
 
   return sock;
 }

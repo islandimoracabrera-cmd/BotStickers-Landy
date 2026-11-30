@@ -31,8 +31,14 @@ const textOfQuoted = (message) => {
 const chatState = (jid) => (data.chat[jid] ||= {});
 const save = () => store.save();
 
-const menu = `╭━━━━━━━━━━━━━━━━━━━━╮
-│      *BOT DE LANDY*      │
+function ownerDisplayName(sock) {
+  const name = sock?.user?.name || sock?.user?.notify || sock?.user?.verifiedName;
+  if (name) return String(name).replace(/[\r\n*]/g, ' ').trim().slice(0, 50);
+  return jidNumber(sock?.user?.id) || 'la cuenta del bot';
+}
+
+const menu = (ownerName) => `╭━━━━━━━━━━━━━━━━━━━━╮
+│      *BOT DE ${ownerName}*      │
 │       *MENÚ COMPLETO*    │
 ╰━━━━━━━━━━━━━━━━━━━━╯
 
@@ -268,7 +274,14 @@ async function resolveIdentity(sock, groupJid, requested, fallbackName = '') {
       if (record?.jid?.endsWith('@s.whatsapp.net')) number = record.jid.split('@')[0];
     } catch {}
   }
-  return { jid, number, name: name || 'Sin nombre disponible' };
+  let about = '';
+  if (typeof sock.fetchStatus === 'function') {
+    try {
+      const status = await sock.fetchStatus(jid);
+      about = String(status?.status || status?.[0]?.status || '').trim();
+    } catch {}
+  }
+  return { jid, number, name: name || 'Sin nombre disponible', about };
 }
 
 function recordMessage(message) {
@@ -289,7 +302,8 @@ async function profileCommand(message, sock, reply, body, cmd) {
   const phone = identity.number ? `+${identity.number}` : 'No disponible desde este grupo';
   const userMention = mention(target);
   const displayName = identity.name === 'Sin nombre disponible' ? userMention : identity.name;
-  const caption = `*[BOT]* Perfil\nNombre: ${displayName}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
+  const about = identity.about ? `\nEstado: ${identity.about}` : '';
+  const caption = `*[BOT]* Perfil\nNombre: ${displayName}\nNúmero: ${phone}\nUsuario: ${userMention}${about}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
   try {
     const picture = await sock.profilePictureUrl(target, 'image');
     const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
@@ -596,7 +610,7 @@ async function handler(message, sock, reply, isGroup, body) {
     save();
     return reply(publicCommandsMenu());
   }
-  if (cmd === '!menu' || cmd === '!ayuda' || cmd === '!help') return reply(menu);
+  if (cmd === '!menu' || cmd === '!ayuda' || cmd === '!help') return reply(menu(ownerDisplayName(sock)));
   if (menus[cmd]) return reply(menus[cmd]);
   if (cmd === '!ping') return reply('Pong. Bot activo.');
   if (cmd === '!speedtest') return reply(`Bot activo. Memoria usada: ${(process.memoryUsage().rss / 1048576).toFixed(1)} MB.`);

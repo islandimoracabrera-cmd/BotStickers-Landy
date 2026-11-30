@@ -333,7 +333,9 @@ async function connectToWhatsApp() {
       getMessage: async () => undefined,
       cachedGroupMetadata,
     });
-    installSendLimiter(currentSock);
+    installSendLimiter(currentSock, {
+      getGroupSize: async (jid) => (await cachedGroupMetadata(jid))?.participants?.length || 0,
+    });
     trackSentMessages(currentSock);
     installGroupCache(currentSock);
     sock = currentSock;

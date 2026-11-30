@@ -28,9 +28,25 @@ npm install
 bash start.sh
 ```
 
-El script comprueba Node.js, ffmpeg y las dependencias. También intenta instalar
-automáticamente `yt-dlp` e `instaloader`, necesarios para las descargas. Luego
-permite vincular el número del bot con QR o código de vinculación.
+El script comprueba Node.js 20+, ffmpeg con soporte WebP, la fuente para stickers
+y las dependencias de Node. También intenta instalar automáticamente `yt-dlp` e
+`instaloader`, necesarios para las descargas. Luego permite vincular el número del
+bot con QR o código de vinculación.
+
+Para comprobar el proyecto antes de vincular WhatsApp:
+
+```bash
+npm test
+```
+
+El bot aplica internamente un límite antispam de 160 mensajes salientes por hora.
+En grupos con más de 50 integrantes aplica además un máximo de 80 mensajes por
+hora. Estos límites no aparecen como comandos ni como información del menú.
+
+`!perfil` muestra el nombre, número, usuario etiquetado, XP, monedas, inventario
+y foto pública cuando WhatsApp lo permite. El estado y algunos datos pueden no
+estar disponibles si la persona tiene privacidad activada, usa un LID o WhatsApp
+no entrega ese dato a la cuenta del bot; el bot no puede saltarse esas restricciones.
 
 Si el arranque no pudo instalar las herramientas de enlaces, ejecuta manualmente:
 
