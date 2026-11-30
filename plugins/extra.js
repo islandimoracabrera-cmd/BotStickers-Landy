@@ -200,8 +200,12 @@ async function groupCommand(message, sock, reply, body, cmd) {
   if (!g) return reply('Este comando solo funciona dentro de un grupo.');
   if (cmd === '!grupo') return reply(`*${g.subject || 'Grupo'}*\nMiembros: ${g.participants?.length || 0}\nID: ${jid}`);
   if (cmd === '!admins') {
-    const admins = (g.participants || []).filter((p) => p.admin).map((p) => `• ${mention(p.id)}`).join('\n');
-    return reply(`Administradores:\n${admins || 'No se encontraron administradores.'}`);
+    const adminMembers = (g.participants || []).filter((p) => p.admin);
+    const admins = adminMembers.map((p) => `• ${mention(p.id)}`).join('\n');
+    return sock.sendMessage(jid, {
+      text: `Administradores:\n${admins || 'No se encontraron administradores.'}`,
+      mentions: adminMembers.map((p) => p.id),
+    }, { quoted: message });
   }
   if (cmd === '!tagall') {
     const members = g.participants || [];
@@ -253,7 +257,12 @@ async function game(message, sock, reply, body, cmd) {
   }
   const user = message.key.participant || jid;
   const profile = profileFor(user);
-  if (cmd === '!aventura') { profile.xp += 10; profile.coins += 5; save(); return reply(`Aventura completada. +10 XP y +5 monedas para ${mention(user)}.`); }
+  if (cmd === '!aventura') {
+    profile.xp += 10;
+    profile.coins += 5;
+    save();
+    return sock.sendMessage(jid, { text: `Aventura completada. +10 XP y +5 monedas para ${mention(user)}.`, mentions: [user] }, { quoted: message });
+  }
   if (cmd === '!trabajar') {
     profile.coins += 10;
     profile.workCount += 1;
@@ -264,9 +273,14 @@ async function game(message, sock, reply, body, cmd) {
       reward = ` También recibiste ${item}.`;
     }
     save();
-    return reply(`Trabajo completado. +10 monedas para ${mention(user)}.${reward}`);
+    return sock.sendMessage(jid, { text: `Trabajo completado. +10 monedas para ${mention(user)}.${reward}`, mentions: [user] }, { quoted: message });
   }
-  if (cmd === '!inventario') return reply(`Inventario de ${mention(user)}: ${profile.inventory.length} items recolectados\n${profile.inventory.join(' ') || 'vacío'}`);
+  if (cmd === '!inventario') {
+    return sock.sendMessage(jid, {
+      text: `Inventario de ${mention(user)}: ${profile.inventory.length} items recolectados\n${profile.inventory.join(' ') || 'vacío'}`,
+      mentions: [user],
+    }, { quoted: message });
+  }
 }
 async function handler(message, sock, reply, isGroup, body) {
   const cmd = body.trim().split(/\s+/, 1)[0].toLowerCase();
