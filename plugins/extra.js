@@ -17,7 +17,7 @@ const data = store.data;
 const lastLinkWarning = new Map();
 let greetingTimer = null;
 const carTimers = new Map();
-const groupPresence = new Map();
+const messageReceipts = new Map();
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const jidNumber = (jid) => String(jid || '').split('@')[0].split(':')[0];
 const mention = (jid) => `@${jidNumber(jid)}`;
@@ -406,19 +406,31 @@ async function groupMetadata(sock, jid) {
   try { return await sock.groupMetadata(jid); } catch { return null; }
 }
 
-function rememberPresence(update) {
-  const jid = update?.id;
-  if (!jid || !update?.presences || typeof update.presences !== 'object') return;
-  const current = groupPresence.get(jid) || new Map();
-  for (const [member, info] of Object.entries(update.presences)) {
-    const state = info?.lastKnownPresence || info?.presence || info;
-    current.set(cleanJid(member), state);
-  }
-  groupPresence.set(jid, current);
+function receiptKey(key) {
+  if (!key?.remoteJid || !key?.id) return null;
+  return `${key.remoteJid}:${key.id}`;
 }
 
-function groupSummary(subject, members, admins, online) {
-  return `╭─❦ *INFORMACIÓN DEL GRUPO* ❦\n│ ✦ *${subject || 'Grupo'}*\n│ 👥 Miembros: *${members}*\n│ 🟢 En línea: *${online}*\n│ 🛡️ Administradores: *${admins}*\n╰──────────────❦`;
+function rememberMessageReceipts(updates) {
+  for (const update of updates || []) {
+    const key = update?.key;
+    if (!key?.remoteJid?.endsWith('@g.us')) continue;
+    const user = update.receipt?.userJid || update.receipt?.userPn || update.receipt?.userLid;
+    const id = receiptKey(key);
+    if (!id || !user) continue;
+    const users = messageReceipts.get(id) || new Set();
+    users.add(cleanJid(user));
+    messageReceipts.set(id, users);
+  }
+}
+
+function rememberSentMessage(key) {
+  const id = receiptKey(key);
+  if (id && !messageReceipts.has(id)) messageReceipts.set(id, new Set());
+}
+
+function groupSummary(subject, members, admins, received) {
+  return `╭─❦ *INFORMACIÓN DEL GRUPO* ❦\n│ ✦ *${subject || 'Grupo'}*\n│ 👥 Miembros: *${members}*\n│ 🟢 En línea (recibido/visto): *${received}*\n│ 🛡️ Administradores: *${admins}*\n╰──────────────❦`;
 }
 
 async function groupCommand(message, sock, reply, body, cmd) {
@@ -426,22 +438,19 @@ async function groupCommand(message, sock, reply, body, cmd) {
   const g = await groupMetadata(sock, jid);
   if (!g) return reply('Este comando solo funciona dentro de un grupo.');
   if (cmd === '!grupo') {
-    try { await sock.presenceSubscribe?.(jid); } catch {}
     const members = g.participants || [];
     const admins = members.filter((member) => member.admin).length;
-    const knownPresence = groupPresence.get(jid) || new Map();
-    const online = members.filter((member) => knownPresence.get(cleanJid(member.id)) === 'available').length;
     const sent = await reply(groupSummary(g.subject, members.length, admins, 'consultando...'));
     if (sent?.key) {
+      rememberSentMessage(sent.key);
       setTimeout(async () => {
         const latest = await groupMetadata(sock, jid);
         const latestMembers = latest?.participants || members;
         const latestAdmins = latestMembers.filter((member) => member.admin).length;
-        const latestPresence = groupPresence.get(jid) || new Map();
-        const latestOnline = latestMembers.filter((member) => latestPresence.get(cleanJid(member.id)) === 'available').length;
+        const received = messageReceipts.get(receiptKey(sent.key))?.size || 0;
         try {
           await sock.sendMessage(jid, {
-            text: `*[bot]* ${groupSummary(latest?.subject || g.subject, latestMembers.length, latestAdmins, latestOnline)}`,
+            text: `*[bot]* ${groupSummary(latest?.subject || g.subject, latestMembers.length, latestAdmins, received)}`,
             edit: sent.key,
           });
         } catch (error) {
@@ -674,7 +683,7 @@ module.exports = {
   ],
   handler,
   onGroupParticipantsUpdate,
-  onPresenceUpdate: rememberPresence,
+  onMessageReceiptUpdate: rememberMessageReceipts,
   onMessage,
   startDailyGreeting,
 };
