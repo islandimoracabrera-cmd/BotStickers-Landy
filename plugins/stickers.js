@@ -148,8 +148,9 @@ function buildDrawtextFilter(text) {
 }
 
 function parseOverlayText(body) {
-  const match = body.match(/^#s(?:ticker|tiker|\+a)?\s+["“”]([^"“”]+)["“”]/iu)
-    || body.match(/^#s(?:ticker|tiker|\+a)?\s+(.+)/iu);
+  const command = '#(?:s|sticker|stiker|qc2?|texto|ssa|ss)(?:ticker|tiker|\+a)?';
+  const match = body.match(new RegExp(`^${command}\\s+["“”]([^"“”]+)["“”]`, 'iu'))
+    || body.match(new RegExp(`^${command}\\s+(.+)`, 'iu'));
   return match?.[1]?.trim() || null;
 }
 
@@ -476,7 +477,8 @@ const sizeText = (bytes) => `Pesa ${(bytes / 1048576).toFixed(1)}MB. Máximo ${M
 const handler = async (message, sock, reply) => {
   const jid = message.key.remoteJid;
   const body = getMessageContent(message);
-  const withSound = body.split(/\s+/, 1)[0].toLowerCase() === '#s+a';
+  const soundCommand = new Set(['#s+a', '#ssa', '#ss']);
+  const withSound = soundCommand.has(body.split(/\s+/, 1)[0].toLowerCase());
   const senderId = (message.key.participant || jid).replace(/:\d+@/, '@');
   const creatorName = message.pushName || senderId.split('@')[0];
 

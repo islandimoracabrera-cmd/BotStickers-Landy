@@ -102,7 +102,7 @@ https://github.com/user-attachments/assets/dbd03b35-76f3-4806-a1fa-f1958b2dbc60
 | Comando | Qué hace |
 | --- | --- |
 | `#s` | Convierte una foto o video en sticker |
-| `#s "hola"` | Sticker con el texto "hola" abajo |
+| `#s "hola"` | Sticker con el texto "hola" abajo al responder a una foto o video |
 | `#s <link>` | Sticker desde un link (TikTok, Facebook, X, YouTube, Instagram o Pinterest), recortado cuadrado y centrado |
 | `#s <link> completo` | Igual, pero con el video completo centrado (sin recortar) |
 | `#s+a` | Sticker de video con sonido |
@@ -113,7 +113,7 @@ https://github.com/user-attachments/assets/dbd03b35-76f3-4806-a1fa-f1958b2dbc60
 | `#s-name "paquete" "autor"` | Cambia el nombre y el autor de un sticker |
 | `#s-name "paquete"` | Cambia el nombre de un sticker y lo deja sin autor |
 
-Manda el comando junto con la foto o el video, o respondiendo a un mensaje.
+Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `#s "hola"`, `#qc "hola"` o `#texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
 
 ### Comandos para el dueño
 
