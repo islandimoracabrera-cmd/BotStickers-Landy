@@ -1,5 +1,11 @@
 # Comandos actuales de BotStickers-Landy
 
+## Simulación de vistas
+
+`!vistas <ID>` muestra una simulación local del progreso para un ID de Free Fire.
+No abre páginas, no consulta servicios externos y no envía vistas reales.
+Ejemplo: `!vistas 123456789`.
+
 El prefijo oficial es `!`. Los aliases antiguos con `#` ya no forman parte de la documentación ni de la configuración recomendada.
 
 ## Información y menús
