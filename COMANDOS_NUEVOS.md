@@ -24,6 +24,8 @@ Todos los integrantes del grupo pueden usar los minijuegos; no necesitan `!stick
 
 `!sacar @integrante` solo lo puede usar el dueño. El bot debe ser administrador del grupo.
 
+`!newactivar` y `!newdesactivar` solo los puede usar el dueño dentro del grupo. Con `!newactivar`, cada nuevo integrante recibe una bienvenida con su mención, nombre visible, número de teléfono cuando WhatsApp lo permite, usuario etiquetado y foto pública si está disponible. `!newdesactivar` apaga esta función para ese grupo.
+
 ## Stickers y conversiones
 
 `!s` convierte foto o video en sticker; `!s+a` convierte video con sonido; `!texto`, `!qc` y `!qc2` agregan texto al medio respondido. También están `!toimg`, `!tomp4`, `!tovideo`, `!gifvideo`, `!tomp3` y `!toaudio` según el tipo de medio.
@@ -49,6 +51,8 @@ En Termux instala las dependencias necesarias con `pkg install -y ffmpeg python`
 !stickers on/off     Permitir o bloquear stickers para integrantes
 !descargas on/off    Permitir o bloquear descargas para integrantes
 !saludo on/off       Activar o desactivar el saludo diario de las 8:00 AM
+!newactivar          Activar bienvenida con información de perfil en este grupo
+!newdesactivar       Desactivar esa bienvenida en este grupo
 !listagrupos         Listar grupos
 !permitir <número>   Permitir un grupo
 !quitar <número>     Quitar un grupo permitido

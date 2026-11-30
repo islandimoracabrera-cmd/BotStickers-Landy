@@ -35,7 +35,7 @@ const menus = {
   '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !bienvenida on/off\n│ !despedida on/off\n│ !antilink on/off\n│ !tagall\n│ !admins\n│ !grupo\n╰───────────',
   '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n│ !tts texto\n│ !whatmusic\n╰───────────\nPara !tts configura TTS_COMMAND en el entorno.',
   '!menurpg': '╭─❦ MENÚ RPG ❦\n│ !perfil\n│ !aventura\n│ !trabajar\n│ !inventario\n╰───────────',
-  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ !stickers on/off\n│ !descargas on/off\n│ !saludo on/off\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !paquete\n╰───────────',
+  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ !stickers on/off\n│ !descargas on/off\n│ !saludo on/off\n│ !newactivar / !newdesactivar\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !paquete\n╰───────────',
   '!menufree': '╭─❦ MENÚ FREE ❦\n│ !ping\n│ !info\n│ !s\n│ !toimg\n│ !tomp4\n│ !verdad / !reto\n╰───────────',
 };
 function publicCommandsMenu() {
@@ -140,6 +140,23 @@ function participantMatches(participant, target) {
     || String(participant?.phoneNumber || '').replace(/\D/g, '') === String(target || '').split('@')[0].replace(/\D/g, '');
 }
 
+async function resolveIdentity(sock, groupJid, requested, fallbackName = '') {
+  const group = groupJid?.endsWith('@g.us') ? await groupMetadata(sock, groupJid) : null;
+  const member = group?.participants?.find((item) => participantMatches(item, requested));
+  const jid = cleanJid(member?.id || requested);
+  let number = String(member?.phoneNumber || (jid.endsWith('@s.whatsapp.net') ? jid.split('@')[0] : '')).replace(/\D/g, '');
+  let name = member?.name || member?.notify || member?.verifiedName || member?.vname || fallbackName || '';
+  if (number) {
+    try {
+      const known = await sock.onWhatsApp(number);
+      const record = known?.find?.((item) => item?.jid && item.jid.split('@')[0] === number);
+      if (record?.notify) name ||= record.notify;
+      if (record?.jid?.endsWith('@s.whatsapp.net')) number = record.jid.split('@')[0];
+    } catch {}
+  }
+  return { jid, number, name: name || 'Sin nombre disponible' };
+}
+
 function recordMessage(message) {
   const jid = message?.key?.remoteJid;
   const sender = message?.key?.participant;
@@ -150,26 +167,12 @@ function recordMessage(message) {
 
 async function profileCommand(message, sock, reply, body, cmd) {
   const requested = profileTarget(message, body, cmd);
-  const group = message.key.remoteJid?.endsWith('@g.us') ? await groupMetadata(sock, message.key.remoteJid) : null;
-  const member = group?.participants?.find((item) => participantMatches(item, requested));
-  const target = cleanJid(member?.id || requested);
+  const identity = await resolveIdentity(sock, message.key.remoteJid, requested, message.pushName || '');
+  const target = identity.jid;
   const profile = profileFor(target);
-  const rawPhone = member?.phoneNumber || (target.endsWith('@s.whatsapp.net') ? target.split('@')[0] : '');
-  let number = String(rawPhone).replace(/\D/g, '');
-  let name = member?.name || member?.notify || member?.verifiedName || member?.vname || '';
-  if (!name && cleanJid(target) === cleanJid(message.key.participant)) name = message.pushName || '';
-  if (number) {
-    try {
-      const known = await sock.onWhatsApp(number);
-      const record = known?.find?.((item) => item?.jid && item.jid.split('@')[0] === number);
-      if (record?.notify) name ||= record.notify;
-      if (record?.jid?.endsWith('@s.whatsapp.net')) number = record.jid.split('@')[0];
-    } catch {}
-  }
-  const displayName = name || 'Sin nombre disponible';
-  const phone = number ? `+${number}` : 'No disponible desde este grupo';
+  const phone = identity.number ? `+${identity.number}` : 'No disponible desde este grupo';
   const userMention = mention(target);
-  const caption = `*[LANDY]* Perfil de ${userMention}\nNombre: ${displayName}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
+  const caption = `*[LANDY]* Perfil de ${userMention}\nNombre: ${identity.name}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
   try {
     const picture = await sock.profilePictureUrl(target, 'image');
     const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
@@ -335,10 +338,27 @@ async function handler(message, sock, reply, isGroup, body) {
 }
 async function onGroupParticipantsUpdate(update, sock) {
   const jid = update?.id;
-  const state = data.chat[jid];
-  if (!jid || !state || !isChatAllowed(true, jid) || (!state.bienvenida && !state.despedida)) return;
+  const state = data.chat[jid] || {};
+  const newWelcome = getSetting('newWelcomeGroups')?.[jid] === true;
+  if (!jid || !isChatAllowed(true, jid) || (!state.bienvenida && !state.despedida && !newWelcome)) return;
   const action = update.action;
-  if (action === 'add' && state.bienvenida) {
+  if (action === 'add' && newWelcome) {
+    for (const id of update.participants || []) {
+      const identity = await resolveIdentity(sock, jid, id);
+      const userMention = mention(identity.jid);
+      const caption = `*[LANDY]* ¡Bienvenido/a ${userMention}!\nNombre: ${identity.name}\nNúmero: ${identity.number ? `+${identity.number}` : 'No disponible desde este grupo'}\nUsuario: ${userMention}\n\nEscribe !cm1 para ver los comandos públicos.`;
+      try {
+        const picture = await sock.profilePictureUrl(identity.jid, 'image');
+        const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
+        if (response.ok) {
+          await sock.sendMessage(jid, { image: Buffer.from(await response.arrayBuffer()), mimetype: 'image/jpeg', caption, mentions: [identity.jid] });
+          continue;
+        }
+      } catch {}
+      await sock.sendMessage(jid, { text: caption, mentions: [identity.jid] });
+    }
+  }
+  if (action === 'add' && state.bienvenida && !newWelcome) {
     const ids = update.participants || [];
     await sock.sendMessage(jid, { text: `¡Bienvenido${ids.length > 1 ? 's' : ''} ${ids.map(mention).join(', ')}! Escribe !menu para ver los comandos.`, mentions: ids });
   }

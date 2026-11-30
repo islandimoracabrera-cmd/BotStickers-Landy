@@ -143,6 +143,7 @@ chats privados.
 | `!stickers on` / `!stickers off` | Permite o bloquea `!s`, `!s+a` y `!texto` para integrantes |
 | `!descargas on` / `!descargas off` | Permite o bloquea descargas para integrantes |
 | `!saludo on` / `!saludo off` | Activa o desactiva el saludo diario de las 8:00 AM |
+| `!newactivar` / `!newdesactivar` | Activa o desactiva la bienvenida con perfil de nuevos integrantes en el grupo |
 | `!listagrupos` | Muestra los grupos donde está el bot |
 | `!permitir <número>` | Hace que el bot solo funcione en los grupos que permitas |
 | `!quitar <número>` | Quita un grupo de los permitidos |

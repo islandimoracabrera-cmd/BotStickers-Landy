@@ -8,6 +8,7 @@ const DEFAULTS = {
   rateLimit: true,
   stickers: false,
   downloads: false,
+  newWelcomeGroups: {},
   allowedGroups: [],
   packName: null,
   packAuthor: null,
@@ -18,9 +19,10 @@ function load() {
     const data = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
     const merged = { ...DEFAULTS, ...(data && typeof data === 'object' ? data : {}) };
     if (!Array.isArray(merged.allowedGroups)) merged.allowedGroups = [];
+    if (!merged.newWelcomeGroups || typeof merged.newWelcomeGroups !== 'object' || Array.isArray(merged.newWelcomeGroups)) merged.newWelcomeGroups = {};
     return merged;
   } catch {
-    return { ...DEFAULTS, allowedGroups: [] };
+    return { ...DEFAULTS, allowedGroups: [], newWelcomeGroups: {} };
   }
 }
 

@@ -165,6 +165,15 @@ function setPack(reply, body) {
 const handler = async (message, sock, reply, isGroup, body) => {
   if (body.trim().split(/\s+/, 1)[0].toLowerCase() === '!paquete') return setPack(reply, body);
   const [cmd, arg] = body.trim().toLowerCase().split(/\s+/);
+  if (cmd === '!newactivar' || cmd === '!newdesactivar') {
+    if (!isGroup) return reply(`${cmd} solo funciona dentro de un grupo.`);
+    const groups = getSetting('newWelcomeGroups') || {};
+    groups[message.key.remoteJid] = cmd === '!newactivar';
+    setSetting('newWelcomeGroups', groups);
+    return reply(cmd === '!newactivar'
+      ? 'Listo, activé la bienvenida automática con información del perfil para los nuevos integrantes de este grupo.'
+      : 'Listo, desactivé la bienvenida automática de este grupo.');
+  }
   if (cmd === '!sacar') return removeMember(sock, reply, message, isGroup, body);
   const groupCmd = { '!listagrupos': listGroups, '!permitir': permit, '!quitar': remove }[cmd];
   if (groupCmd) {
@@ -185,7 +194,7 @@ const handler = async (message, sock, reply, isGroup, body) => {
 
 module.exports = {
   command: '!grupos',
-  aliases: ['!privado', '!limite', '!stickers', '!descargas', '!saludo', '!listagrupos', '!permitir', '!quitar', '!sacar', '!paquete'],
+  aliases: ['!privado', '!limite', '!stickers', '!descargas', '!saludo', '!newactivar', '!newdesactivar', '!listagrupos', '!permitir', '!quitar', '!sacar', '!paquete'],
   ownerOnly: true,
   handler,
 };
