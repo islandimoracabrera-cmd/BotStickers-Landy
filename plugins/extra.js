@@ -2,7 +2,7 @@
 const os = require('os');
 const crypto = require('crypto');
 const { getMessageContent, unwrapMessage } = require('../utils/common');
-const { getSetting, setSetting } = require('../config/settings');
+const { getSetting, setSetting, isChatAllowed } = require('../config/settings');
 const { createStore } = require('../utils/jsonStore');
 
 const store = createStore('bot-data.json', {
@@ -14,6 +14,7 @@ const store = createStore('bot-data.json', {
 });
 const salesStore = createStore('sales.json', { text: {} });
 const data = store.data;
+const lastLinkWarning = new Map();
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const jidNumber = (jid) => String(jid || '').split('@')[0].split(':')[0];
 const mention = (jid) => `@${jidNumber(jid)}`;
@@ -120,7 +121,7 @@ async function handler(message, sock, reply, isGroup, body) {
 async function onGroupParticipantsUpdate(update, sock) {
   const jid = update?.id;
   const state = data.chat[jid];
-  if (!jid || !state || (!state.bienvenida && !state.despedida)) return;
+  if (!jid || !state || !isChatAllowed(true, jid) || (!state.bienvenida && !state.despedida)) return;
   const action = update.action;
   if (action === 'add' && state.bienvenida) {
     const ids = update.participants || [];
@@ -138,6 +139,9 @@ async function onMessage(message, sock) {
   if (!state?.antilink || !message.message) return;
   const body = getMessageContent(message);
   if (!/https?:\/\//i.test(body)) return;
+  const now = Date.now();
+  if (now - (lastLinkWarning.get(jid) || 0) < 60 * 1000) return;
+  lastLinkWarning.set(jid, now);
   try { await sock.sendMessage(jid, { text: 'Aviso: los enlaces están restringidos en este grupo.', mentions: [message.key.participant].filter(Boolean) }, { quoted: message }); } catch {}
 }
 module.exports = {

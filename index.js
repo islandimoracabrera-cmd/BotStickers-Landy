@@ -160,7 +160,8 @@ async function handleMessage(message) {
   if (fromMe && sentIds.has(message.key.id)) return;
   const chatId = message.key.remoteJid;
   if (!chatId || chatId === 'status@broadcast' || chatId.endsWith('@newsletter')) return;
-  await extraPlugin.onMessage?.(message, sock);
+  const autoIsGroup = chatId.endsWith('@g.us');
+  if (isChatAllowed(autoIsGroup, chatId)) await extraPlugin.onMessage?.(message, sock);
 
   const body = getMessageContent(message);
   if (!body) return;
