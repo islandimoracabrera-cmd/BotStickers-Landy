@@ -11,11 +11,11 @@ pkg install -y git nodejs-lts ffmpeg
 
 ## Descargar desde GitHub
 
-Reemplaza `TU_USUARIO` por el usuario que tenga el repositorio:
+Usa el repositorio de Landy:
 
 ```bash
 cd ~
-git clone https://github.com/TU_USUARIO/BotStickers-Landy.git
+git clone https://github.com/islandimoracabrera-cmd/BotStickers-Landy.git
 cd BotStickers-Landy
 ```
 
