@@ -225,7 +225,7 @@ async function handleMessage(message) {
 
   try {
     const run = () => plugin.handler(message, sock, reply, isGroup, body);
-    const stopLoading = STICKER_COMMANDS.has(cmd) ? null : startLoadingReaction(message, sock);
+    const stopLoading = startLoadingReaction(message, sock);
     try {
       await (owner ? runWithPriority(run) : run());
       if (stopLoading) await stopLoading(true);
