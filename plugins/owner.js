@@ -118,6 +118,69 @@ async function removeMember(sock, reply, message, isGroup, body) {
   }
 }
 
+function mentionedTarget(message, body, command) {
+  const context = message.message?.extendedTextMessage?.contextInfo;
+  const mentioned = context?.mentionedJid?.[0];
+  const raw = body.trim().slice(command.length).trim();
+  const number = raw.replace(/\D/g, '');
+  return mentioned || (number.length >= 8 && number.length <= 15 ? `${number}@s.whatsapp.net` : null);
+}
+
+async function groupAdminCommand(sock, reply, message, isGroup, body, cmd) {
+  if (!isGroup) return reply(`${cmd} solo funciona dentro de un grupo.`);
+  const jid = message.key.remoteJid;
+  try {
+    if (cmd === '!cerrarchat') {
+      await sock.groupSettingUpdate(jid, 'announcement');
+      return reply('Listo. Solo los administradores pueden escribir en el grupo.');
+    }
+    if (cmd === '!abrirchat') {
+      await sock.groupSettingUpdate(jid, 'not_announcement');
+      return reply('Listo. Todos los integrantes pueden escribir nuevamente.');
+    }
+    if (cmd === '!nombregp') {
+      const name = body.trim().slice(cmd.length).trim();
+      if (!name || name.length > 100) return reply(`Uso: ${cmd} <nuevo nombre de grupo>`);
+      await sock.groupUpdateSubject(jid, name);
+      return reply(`Nombre del grupo actualizado a: ${name}`);
+    }
+    if (cmd === '!promover' || cmd === '!degradar') {
+      const target = mentionedTarget(message, body, cmd);
+      if (!target) return reply(`Menciona al integrante: ${cmd} @usuario`);
+      await sock.groupParticipantsUpdate(jid, [target], cmd === '!promover' ? 'promote' : 'demote');
+      return sock.sendMessage(jid, {
+        text: `${cmd === '!promover' ? 'Administrador añadido' : 'Administrador retirado'}: @${target.split('@')[0]}`,
+        mentions: [target],
+      }, { quoted: message });
+    }
+    if (cmd === '!linkgrupo') {
+      const code = await sock.groupInviteCode(jid);
+      return reply(`Enlace del grupo:\nhttps://chat.whatsapp.com/${code}`);
+    }
+  } catch (e) {
+    logger.error(`Error en ${cmd}: ${e?.stack || e}`);
+    return reply('No pude completar la acción. Asegúrate de que el bot sea administrador del grupo.');
+  }
+}
+
+async function announceDynamic(sock, reply, message, isGroup, body) {
+  if (!isGroup) return reply('!dinamica solo funciona dentro de un grupo.');
+  const direction = body.trim().slice('!dinamica'.length).trim().toLowerCase();
+  const texts = {
+    norte: '¡Atención, equipo del norte! Se viene una nueva dinámica este mes. Prepárense, participen y no se queden fuera.',
+    sur: '¡Atención, equipo del sur! Este mes llega una nueva dinámica. Prepárense, que vienen sorpresas y mucha diversión.',
+    us: '¡Atención, equipo US! Se viene una nueva dinámica este mes. Prepárense y estén pendientes para participar.',
+  };
+  if (!texts[direction]) return reply('Uso: !dinamica <norte|sur|us>');
+  const jid = message.key.remoteJid;
+  const group = await sock.groupMetadata(jid);
+  const members = (group?.participants || []).map((p) => p.id).filter(Boolean);
+  return sock.sendMessage(jid, {
+    text: `📣 *NUEVA DINÁMICA* 📣\n\n${texts[direction]}\n\n${members.map((id) => `@${id.split('@')[0]}`).join(' ')}`,
+    mentions: members,
+  }, { quoted: message });
+}
+
 const MAX_PACK_TEXT = 60;
 
 const PACK_USAGE = 'Uso: !paquete "nombre" "autor"\nEjemplo: !paquete "Mis stickers" "Juan"\n'
@@ -180,6 +243,16 @@ const handler = async (message, sock, reply, isGroup, body) => {
       : 'Listo, desactivé la bienvenida automática de este grupo.');
   }
   if (cmd === '!sacar') return removeMember(sock, reply, message, isGroup, body);
+  if (cmd === '!activar' || cmd === '!desactivar') {
+    setSetting('groups', cmd === '!activar');
+    return reply(cmd === '!activar'
+      ? 'Listo. Reactivé el bot en todos los grupos permitidos anteriormente.'
+      : 'Listo. Desactivé el bot para los integrantes de todos los grupos. El dueño puede seguir administrándolo.');
+  }
+  if (cmd === '!dinamica') return announceDynamic(sock, reply, message, isGroup, body);
+  if (['!cerrarchat', '!abrirchat', '!nombregp', '!promover', '!degradar', '!linkgrupo'].includes(cmd)) {
+    return groupAdminCommand(sock, reply, message, isGroup, body, cmd);
+  }
   const groupCmd = { '!listagrupos': listGroups, '!permitir': permit, '!quitar': remove }[cmd];
   if (groupCmd) {
     try {
@@ -199,7 +272,7 @@ const handler = async (message, sock, reply, isGroup, body) => {
 
 module.exports = {
   command: '!grupos',
-  aliases: ['!privado', '!limite', '!stickers', '!descargas', '!saludo', '!newactivar', '!newdesactivar', '!listagrupos', '!permitir', '!quitar', '!sacar', '!paquete'],
+  aliases: ['!privado', '!limite', '!stickers', '!descargas', '!saludo', '!newactivar', '!newdesactivar', '!listagrupos', '!permitir', '!quitar', '!sacar', '!paquete', '!activar', '!desactivar', '!dinamica', '!cerrarchat', '!abrirchat', '!nombregp', '!promover', '!degradar', '!linkgrupo'],
   ownerOnly: true,
   handler,
 };

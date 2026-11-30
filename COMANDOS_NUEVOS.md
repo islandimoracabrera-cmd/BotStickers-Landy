@@ -13,7 +13,7 @@ El prefijo oficial es `!`. Los aliases antiguos con `#` ya no forman parte de la
 
 ## Información y menús
 
-`!menu`, `!cm1`, `!ping`, `!speedtest`, `!creador`, `!info`, `!menugrupo`, `!menuaudio`, `!menurpg`, `!menuowner`, `!menufree`.
+`!cm1`, `!ping`, `!speedtest`, `!creador` y `!info` son públicos. `!menu`, `!ayuda`, `!help` y todos los comandos `!menu...` solo los puede usar el dueño.
 
 `!cm1` muestra los comandos que pueden usar los integrantes del grupo. Cada usuario puede ejecutarlo una vez cada hora; el límite se guarda para no reiniciarse al reiniciar el bot.
 
@@ -29,7 +29,11 @@ Todos los integrantes del grupo pueden usar los minijuegos; no necesitan `!stick
 
 ## Grupos
 
-`!grupo`, `!admins`, `!tagall`, `!reglas`, `!bienvenida on/off`, `!despedida on/off`, `!antilink on/off`.
+`!grupo`, `!admins`, `!tagall` y `!reglas` son públicos. `!bienvenida`, `!despedida` y `!antilink` son controles del dueño.
+
+El dueño también puede usar `!cerrarchat`, `!abrirchat`, `!nombregp <nombre>`,
+`!promover @usuario`, `!degradar @usuario` y `!linkgrupo`; el bot debe ser
+administrador para ejecutar cambios del grupo.
 
 `!sacar @integrante` solo lo puede usar el dueño. El bot debe ser administrador del grupo.
 
@@ -59,6 +63,8 @@ privados ni contenido que infrinja derechos.
 
 ```text
 !grupos on/off       Activar o desactivar grupos
+!activar             Reactivar el bot para los grupos permitidos anteriormente
+!desactivar          Desactivar el bot para los integrantes de todos los grupos
 !privado on/off      Activar o desactivar chats privados
 !limite on/off       Activar o desactivar límites de uso
 !stickers             Ver aviso: stickers siempre activos
@@ -69,6 +75,7 @@ privados ni contenido que infrinja derechos.
 !listagrupos         Listar grupos
 !permitir <número>   Permitir un grupo
 !quitar <número>     Quitar un grupo permitido
+!dinamica norte/sur/us  Anunciar una dinámica y mencionar a todos
 !sacar @usuario      Expulsar un integrante; el bot debe ser administrador
 !paquete ...         Cambiar paquete y autor de stickers
 ```

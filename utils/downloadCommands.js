@@ -38,6 +38,7 @@ async function downloadYoutube(url, audio = false) {
   const base = filepathTemp(audio ? 'download_audio' : 'download_video', '');
   const args = [
     '--no-playlist', '--no-warnings', '--no-progress',
+    '--js-runtimes', 'node', '--remote-components', 'ejs:github',
     '--max-filesize', '50M',
     ...(audio
       ? ['-x', '--audio-format', 'mp3', '--audio-quality', '128K']
@@ -57,6 +58,16 @@ async function downloadYoutube(url, audio = false) {
   } catch (err) {
     if (err.code === 'ENOENT') throw new Error(`Falta yt-dlp. Instálalo con: ${YTDLP_INSTALL}`);
     if (err.killed) throw new Error('La descarga tardó demasiado.');
+    const detail = String(err.stderr || err.message || '').toLowerCase();
+    if (detail.includes('http error 429') || detail.includes('too many requests')) {
+      throw new Error('YouTube está limitando temporalmente las descargas (HTTP 429). Espera unos minutos y prueba con otro video público.');
+    }
+    if (detail.includes('http error 403') || detail.includes('forbidden')) {
+      throw new Error('YouTube rechazó esta descarga (HTTP 403). Prueba con otro video público o espera unos minutos.');
+    }
+    if (detail.includes('failed to extract any player response') || detail.includes('no supported javascript runtime')) {
+      throw new Error('YouTube no entregó los datos del video. Actualiza yt-dlp con "pkg upgrade -y yt-dlp" y prueba con otro video público.');
+    }
     throw new Error(`No se pudo descargar el enlace: ${String(err.stderr || err.message).trim().slice(-220)}`);
   }
 }

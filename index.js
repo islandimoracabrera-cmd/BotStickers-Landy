@@ -30,6 +30,18 @@ for (const name of ['stickers', 'toimg', 'tomp4', 'namesticker', 'recortar', 'ow
   }
 }
 const extraPlugin = require('./plugins/extra');
+const OWNER_MENU_COMMANDS = new Set([
+  '!menu', '!ayuda', '!help', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
+  '!bienvenida', '!despedida', '!antilink',
+]);
+const PUBLIC_COMMANDS = new Set([
+  '!cm1', '!ping', '!speedtest', '!creador', '!info', '!grupo', '!admins', '!tagall', '!reglas',
+  '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap',
+  '!perfil', '!aventura', '!trabajar', '!inventario', '!car', '!chat', '!chatgpt', '!gemini', '!dalle',
+  '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!tomp3', '!toaudio',
+  '!s', '!sticker', '!stiker', '!s+a', '!qc', '!qc2', '!texto', '!toimg', '!stickertoimg', '!s2img',
+  '!tomp4', '!stickertovideo', '!s2mp4', '!tovideo', '!gifvideo', '!recortar', '!1:1', '!1x1', '!square', '!s-name',
+]);
 
 const AUTH_DIR = path.join(__dirname, 'baileys_auth_info');
 const QR_FILE = path.join(__dirname, 'qr.txt');
@@ -210,6 +222,9 @@ async function handleMessage(message) {
       logger.error(`Error en reply: ${err.message}`);
     }
   };
+
+  if (!owner && OWNER_MENU_COMMANDS.has(cmd)) return reply('Este menú y sus opciones solo están disponibles para el dueño del bot. Usa !cm1 para ver los comandos públicos.');
+  if (!owner && !PUBLIC_COMMANDS.has(cmd)) return reply(`Ese comando no está disponible para integrantes. Usa !cm1 para ver los comandos públicos.`);
 
   const limit = getSetting('rateLimit') === false ? { limited: false } : checkRateLimit(senderId, {
     chatId,

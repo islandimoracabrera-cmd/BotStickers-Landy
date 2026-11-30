@@ -17,8 +17,9 @@ así que puedes abrirlos y leer lo que hacen.
 - Responde solo cuando alguien manda un comando (!s, !s+a, !toimg,
   !tomp4, !recortar, !s-name y los del dueño). Nunca manda mensajes por
   su cuenta ni publica estados.
-- Los comandos del dueño (!grupos, !privado, !limite, !stickers, !descargas,
-  !saludo, !listagrupos, !permitir, !quitar, !sacar y !paquete) solo funcionan con tu número personal. Si otra persona los
+- Los comandos del dueño (!grupos, !activar, !desactivar, !privado, !limite,
+  !stickers, !descargas, !saludo, !listagrupos, !permitir, !quitar, !sacar,
+  !dinamica y !paquete) solo funcionan con tu número personal. Si otra persona los
   manda, el bot no le contesta.
 - Convierte en stickers las fotos y videos que le mandan, y borra solo
   los archivos temporales.
@@ -122,7 +123,9 @@ muestra `✅`; si ocurre un error muestra `❌`.
 | `!trabajar` | Gana monedas; cada cinco usos recibe un objeto emoji |
 | `!cm1` | Muestra los comandos públicos del grupo; cada integrante puede usarlo una vez por hora |
 
-Todos los integrantes pueden usar `!verdad`, `!reto`, `!personalidad`, `!parejas`, `!ship`, `!kiss`, `!slap`, `!topkiss`, `!topslap`, `!aventura`, `!trabajar` e `!inventario`. Estos comandos no dependen de los permisos de stickers ni de descargas.
+Todos los integrantes pueden usar los comandos que aparecen en `!cm1`, incluidos
+los minijuegos, perfil, stickers, conversiones y descargas. Los menús completos
+solo los puede usar el dueño.
 
 Todos los comandos usan el prefijo `!`, incluidos los stickers `!s` y `!s+a`. Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `!s "hola"`, `!qc "hola"` o `!texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
 

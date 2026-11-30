@@ -16,6 +16,7 @@ const store = createStore('bot-data.json', {
 const data = store.data;
 const lastLinkWarning = new Map();
 let greetingTimer = null;
+const carTimers = new Map();
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const jidNumber = (jid) => String(jid || '').split('@')[0].split(':')[0];
 const mention = (jid) => `@${jidNumber(jid)}`;
@@ -30,12 +31,12 @@ const textOfQuoted = (message) => {
 const chatState = (jid) => (data.chat[jid] ||= {});
 const save = () => store.save();
 
-const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT DE LANDY ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Stickers:* usa !s y !s+a\n\n╭──❦ *INFORMACIÓN*\n│ ✦ !ping\n│ ✦ !speedtest\n│ ✦ !creador\n│ ✦ !info\n│ ✦ !cm1 — comandos públicos (1 vez/hora)\n╰───────────❦\n\n╭──❦ *MENÚS DISPONIBLES*\n│ ✦ !menugrupo\n│ ✦ !menuaudio\n│ ✦ !menurpg\n│ ✦ !menuowner\n│ ✦ !menufree\n╰───────────❦\n\n\n╭──❦ *IA Y DESCARGAS*\n│ ✦ !gemini / !chatgpt / !dalle / !vision\n│ ✦ !play / !ytmp3 / !ytmp4 / !tiktok / !fb / !ig\n╰───────────❦\n\n╭──❦ *CONVERTIDORES*\n│ ✦ !tomp3 / !toaudio / !hd / !tts\n│ ✦ !tovideo / !gifvideo\n╰───────────❦\n\n╭──❦ *STICKERS*\n│ ✦ !s / !qc / !qc2 / !texto\n│ ✦ !addco / !delco / !sks / !guarsk / !versk / !sendsk\n╰───────────❦\n\n╭──❦ *HERRAMIENTAS*\n│ ✦ !ver / !perfil / !get / !tourl / !whatmusic\n╰───────────❦\n\n╭──❦ *MINI JUEGOS*\n│ ✦ !verdad / !reto / !personalidad\n│ ✦ !parejas / !ship / !kiss / !topkiss\n│ ✦ !slap / !topslap / !menurpg\n╰───────────❦\n\n✨ Gracias por usarme.`;
+const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Comandos públicos:* usa !cm1\n\nEste menú completo solo está disponible para el dueño.`;
 const menus = {
-  '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !bienvenida on/off\n│ !despedida on/off\n│ !antilink on/off\n│ !tagall\n│ !admins\n│ !grupo\n╰───────────',
-  '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n│ !tts texto\n│ !whatmusic\n╰───────────\nPara !tts configura TTS_COMMAND en el entorno.',
+  '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !tagall\n│ !admins\n│ !grupo\n│ !cerrarchat / !abrirchat\n│ !nombregp\n│ !promover / !degradar\n╰───────────',
+  '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n╰───────────',
   '!menurpg': '╭─❦ MENÚ RPG ❦\n│ !perfil\n│ !aventura\n│ !trabajar\n│ !inventario\n╰───────────',
-  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ stickers y descargas: siempre activos\n│ !saludo on/off\n│ !newactivar / !newdesactivar\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !paquete\n╰───────────',
+  '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !activar / !desactivar\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ stickers y descargas: siempre activos\n│ !saludo on/off\n│ !newactivar / !newdesactivar\n│ !listagrupos\n│ !permitir / !quitar\n│ !sacar @usuario\n│ !dinamica norte/sur/us\n│ !paquete\n╰───────────',
   '!menufree': '╭─❦ MENÚ FREE ❦\n│ !ping\n│ !info\n│ !s\n│ !toimg\n│ !tomp4\n│ !verdad / !reto\n╰───────────',
 };
 function publicCommandsMenu() {
@@ -46,7 +47,6 @@ function publicCommandsMenu() {
     '',
     '╭──❦ *INFORMACIÓN*',
     '│ ✦ !cm1 — este menú (1 vez por hora)',
-    '│ ✦ !menu — menú general',
     '│ ✦ !ping — comprobar que estoy activo',
     '│ ✦ !speedtest — ver estado del bot',
     '│ ✦ !creador — información del creador',
@@ -79,7 +79,7 @@ function publicCommandsMenu() {
     '╭──❦ *CONVERTIDORES*',
     '│ ✦ !toimg / !tomp4',
     '│ ✦ !tomp3 / !toaudio',
-    '│ ✦ !tovideo / !gifvideo',
+    '│ ✦ !tovideo / !gifvideo / !recortar',
     '╰───────────❦',
     '',
     '╭──❦ *IA*',
@@ -87,9 +87,9 @@ function publicCommandsMenu() {
     '│ ✦ !gemini / !dalle',
     '╰───────────❦',
   ];
-  lines.push('', '╭──❦ *STICKERS SIEMPRE ACTIVOS*', '│ ✦ !s / !s+a', '│ ✦ !texto / !qc / !qc2', '╰───────────❦');
+  lines.push('', '╭──❦ *STICKERS SIEMPRE ACTIVOS*', '│ ✦ !s / !s+a / !sticker', '│ ✦ !texto / !qc / !qc2 / !s-name', '╰───────────❦');
   lines.push('', '╭──❦ *DESCARGAS SIEMPRE ACTIVAS*', '│ ✦ !ytmp3 / !ytmp4', '│ ✦ !tiktok / !fb / !ig', '│ ✦ !play / !play2', '╰───────────❦');
-  lines.push('', '╭━━━━━━━━━━━━━━━━━━╮', '  ✨ Usa !cm1 una vez cada hora.', '  ✨ Disfruta el bot de LANDY.', '╰━━━━━━━━━━━━━━━━━━╯');
+  lines.push('', '╭━━━━━━━━━━━━━━━━━━╮', '  ✨ Usa !cm1 una vez cada hora.', '  ✨ Disfruta el bot.', '╰━━━━━━━━━━━━━━━━━━╯');
   return lines.join('\n');
 }
 
@@ -175,7 +175,7 @@ async function profileCommand(message, sock, reply, body, cmd) {
   const profile = profileFor(target);
   const phone = identity.number ? `+${identity.number}` : 'No disponible desde este grupo';
   const userMention = mention(target);
-  const caption = `*[LANDY]* Perfil de ${userMention}\nNombre: ${identity.name}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
+  const caption = `*[BOT]* Perfil de ${userMention}\nNombre: ${identity.name}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
   try {
     const picture = await sock.profilePictureUrl(target, 'image');
     const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
@@ -205,6 +205,26 @@ function carBoard(game) {
   }).join('\n');
 }
 
+function scheduleCarTimeout(jid, sock) {
+  clearTimeout(carTimers.get(jid));
+  carTimers.set(jid, setTimeout(async () => {
+    carTimers.delete(jid);
+    const state = data.chat[jid];
+    const game = state?.carGame;
+    if (!game?.active || Object.keys(game.picks || {}).length >= 5) return;
+    state.carGame = { active: false, picks: {}, cancelledAt: Date.now() };
+    save();
+    try {
+      const g = await groupMetadata(sock, jid);
+      const all = (g?.participants || []).map((p) => p.id).filter(Boolean);
+      await sock.sendMessage(jid, {
+        text: `🏁 La carrera de carros se canceló por falta de nuevos participantes.\n\nHabía ${Object.keys(game.picks || {}).length}/5 puestos ocupados.\nEscribe !car para iniciar una nueva carrera.`,
+        mentions: all,
+      });
+    } catch {}
+  }, 60 * 1000));
+}
+
 async function carGame(message, sock, reply, body, isGroup) {
   if (!isGroup) return reply('!car solo funciona dentro de un grupo.');
   const jid = message.key.remoteJid;
@@ -219,11 +239,17 @@ async function carGame(message, sock, reply, body, isGroup) {
   if (!state.carGame || !state.carGame.active) {
     state.carGame = { active: true, picks: {}, startedAt: now };
     save();
+    scheduleCarTimeout(jid, sock);
   }
   const game = state.carGame;
   const choice = text(body, '!car').trim();
   if (!choice) {
-    return reply(`🏁 *CARRERA DE CARROS* 🏁\n\n${carBoard(game)}\n\nCada usuario puede elegir un carro una sola vez.\nUsa: !car <1, 2, 3, 4 o 5>\nSe necesitan 5 participantes distintos.`);
+    const g = await groupMetadata(sock, jid);
+    const all = (g?.participants || []).map((p) => p.id).filter(Boolean);
+    return sock.sendMessage(jid, {
+      text: `🏁 *CARRERA DE CARROS* 🏁\n\n${carBoard(game)}\n\nPuestos libres: 5\nCada usuario puede elegir un carro una sola vez.\nUsa: !car <1, 2, 3, 4 o 5>\nSe necesitan 5 participantes distintos.`,
+      mentions: all,
+    }, { quoted: message });
   }
   if (!/^[1-5]$/.test(choice)) return reply('Elige un carro válido del 1 al 5. Ejemplo: !car 3');
   if (Object.prototype.hasOwnProperty.call(game.picks, user)) {
@@ -236,12 +262,17 @@ async function carGame(message, sock, reply, body, isGroup) {
   save();
   const participants = Object.keys(game.picks);
   if (participants.length < 5) {
+    scheduleCarTimeout(jid, sock);
+    const g = await groupMetadata(sock, jid);
+    const all = (g?.participants || []).map((p) => p.id).filter(Boolean);
     return sock.sendMessage(jid, {
-      text: `✅ ${mention(user)} eligió el carro ${choice}: ${CAR_EMOJIS[Number(choice) - 1]}\n\n${carBoard(game)}\n\nFaltan ${5 - participants.length} participante${participants.length === 1 ? '' : 's'} para sortear.`,
-      mentions: participants,
+      text: `✅ ${mention(user)} eligió el carro ${choice}: ${CAR_EMOJIS[Number(choice) - 1]}\n\n${carBoard(game)}\n\nPuestos libres: ${5 - participants.length}\nFaltan ${5 - participants.length} participante${participants.length === 1 ? '' : 's'} para sortear.`,
+      mentions: all,
     }, { quoted: message });
   }
 
+  clearTimeout(carTimers.get(jid));
+  carTimers.delete(jid);
   const winnerCar = Math.floor(Math.random() * CAR_EMOJIS.length) + 1;
   const winnerUsers = participants.filter((id) => Number(game.picks[id]) === winnerCar);
   let loading;
@@ -405,8 +436,8 @@ async function handler(message, sock, reply, isGroup, body) {
   if (menus[cmd]) return reply(menus[cmd]);
   if (cmd === '!ping') return reply('Pong. Bot activo.');
   if (cmd === '!speedtest') return reply(`Bot activo. Memoria usada: ${(process.memoryUsage().rss / 1048576).toFixed(1)} MB.`);
-  if (cmd === '!creador') return reply('╭──❦ *BOT DE LANDY* ❦\n│ ✦ Creado para stickers, descargas, juegos y automatizaciones.\n│ ✦ Prefijo oficial: !\n╰───────────❦');
-  if (cmd === '!info') return reply(`Bot de Landy\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: !s y !s+a)`);
+  if (cmd === '!creador') return reply('╭──❦ *BOT* ❦\n│ ✦ Creado para stickers, descargas, juegos y automatizaciones.\n│ ✦ Prefijo oficial: !\n╰───────────❦');
+  if (cmd === '!info') return reply(`Bot\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: !s y !s+a)`);
   if (cmd === '!car') return carGame(message, sock, reply, body, isGroup);
   if (isGroup && ['!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink'].includes(cmd)) return groupCommand(message, sock, reply, body, cmd);
   if (cmd === '!perfil') return profileCommand(message, sock, reply, body, cmd);
@@ -448,9 +479,6 @@ async function handler(message, sock, reply, isGroup, body) {
     } catch (err) { return reply(err.message); }
   }
   if (cmd === '!tomp3' || cmd === '!toaudio') return convertReplyToMp3(message, sock, reply);
-  if (['!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai'].includes(cmd)) return reply(`El comando ${cmd} está registrado, pero necesita configurar un proveedor externo. Define la API correspondiente en tu entorno antes de usarlo.`);
-  if (['!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk'].includes(cmd)) return reply(`El comando ${cmd} está disponible como punto de integración. Para multimedia usa !s con un enlace compatible; este comando requiere una API o descargador externo configurado.`);
-  if (['!tomp3', '!toaudio', '!hd', '!tts', '!tovideo', '!gifvideo', '!ff', '!ff2', '!ver', '!get', '!xxx', '!tourl', '!whatmusic', '!qc', '!qc2', '!texto', '!ssa', '!ss', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk'].includes(cmd)) return reply(`El comando ${cmd} está registrado. Responde al archivo o sticker correcto; esta función requiere implementar el conversor o servicio indicado en la configuración del bot.`);
 }
 async function onGroupParticipantsUpdate(update, sock) {
   const jid = update?.id;
@@ -462,7 +490,7 @@ async function onGroupParticipantsUpdate(update, sock) {
     for (const id of update.participants || []) {
       const identity = await resolveIdentity(sock, jid, id);
       const userMention = mention(identity.jid);
-      const caption = `*[LANDY]* ¡Bienvenido/a ${userMention}!\nNombre: ${identity.name}\nNúmero: ${identity.number ? `+${identity.number}` : 'No disponible desde este grupo'}\nUsuario: ${userMention}\n\nEscribe !cm1 para ver los comandos públicos.`;
+      const caption = `*[BOT]* ¡Bienvenido/a ${userMention}!\nNombre: ${identity.name}\nNúmero: ${identity.number ? `+${identity.number}` : 'No disponible desde este grupo'}\nUsuario: ${userMention}\n\nEscribe !cm1 para ver los comandos públicos.`;
       try {
         const picture = await sock.profilePictureUrl(identity.jid, 'image');
         const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
@@ -522,7 +550,7 @@ module.exports = {
   aliases: [
     '!ayuda', '!help', '!cm1', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
     '!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink', '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario',
-    '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!car', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk',
+    '!chat', '!chatgpt', '!gemini', '!dalle', '!car', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!tomp3', '!toaudio',
   ],
   handler,
   onGroupParticipantsUpdate,
