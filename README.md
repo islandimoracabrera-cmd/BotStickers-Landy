@@ -14,7 +14,7 @@ así que puedes abrirlos y leer lo que hacen.
 
 - Se conecta a tu WhatsApp como dispositivo vinculado, igual que
   WhatsApp Web.
-- Responde solo cuando alguien manda un comando (!s, !s+a, !toimg,
+- Responde solo cuando alguien manda un comando (#s, #s+a, !toimg,
   !tomp4, !recortar, !s-name y los del dueño). Nunca manda mensajes por
   su cuenta ni publica estados.
 - Los comandos del dueño (!grupos, !privado, !limite, !listagrupos,
@@ -39,7 +39,7 @@ así que puedes abrirlos y leer lo que hacen.
   WhatsApp Web. Después solo habla con WhatsApp.
 - Al iniciarlo, revisa en GitHub si hay una versión nueva del bot. Solo
   la descarga si tú aceptas.
-- Si alguien usa `!s <link>`, el bot baja ese video del sitio del link
+- Si alguien usa `#s <link>`, el bot baja ese video del sitio del link
   (TikTok, Facebook, X, YouTube o Pinterest con yt-dlp; Instagram con instaloader). Solo
   baja videos públicos y no pide tu cuenta de ninguno de esos sitios. Las
   fotos de Pinterest las baja el bot directo de los servidores de imágenes
@@ -106,19 +106,19 @@ progreso.
 
 | Comando | Qué hace |
 | --- | --- |
-| `!s` | Convierte una foto o video en sticker |
-| `!s "hola"` | Sticker con el texto "hola" abajo al responder a una foto o video |
-| `!s <link>` | Sticker desde un link (TikTok, Facebook, X, YouTube, Instagram o Pinterest), recortado cuadrado y centrado |
-| `!s <link> completo` | Igual, pero con el video completo centrado (sin recortar) |
-| `!s+a` | Sticker de video con sonido |
-| `!s+a <link>` | Sticker con sonido desde un link |
+| `#s` | Convierte una foto o video en sticker |
+| `#s "hola"` | Sticker con el texto "hola" abajo al responder a una foto o video |
+| `#s <link>` | Sticker desde un link (TikTok, Facebook, X, YouTube, Instagram o Pinterest), recortado cuadrado y centrado |
+| `#s <link> completo` | Igual, pero con el video completo centrado (sin recortar) |
+| `#s+a` | Sticker de video con sonido |
+| `#s+a <link>` | Sticker con sonido desde un link |
 | `!toimg` | Sticker a imagen |
 | `!tomp4` | Sticker animado a video |
 | `!recortar` | Recorta las dimensiones de un video a 1:1 |
 | `!s-name "paquete" "autor"` | Cambia el nombre y el autor de un sticker |
 | `!s-name "paquete"` | Cambia el nombre de un sticker y lo deja sin autor |
 
-Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `!s "hola"`, `!qc "hola"` o `!texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
+Los comandos generales usan el prefijo `!`, pero los stickers se mantienen con el prefijo `#` para que puedas usar `#s` y `#s+a`. Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `#s "hola"`, `#qc "hola"` o `#texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
 
 ### Comandos para el dueño
 
@@ -166,7 +166,7 @@ con `!limite off`.
 | Límite | Qué pasa si alguien se pasa |
 | --- | --- |
 | 3 s entre un comando y otro | El bot ignora el comando |
-| 15 s entre conversiones pesadas (`!s+a`, `!tomp4`, `!recortar`, `!s <link>`) | El bot ignora el comando |
+| 15 s entre conversiones pesadas (`#s+a`, `!tomp4`, `!recortar`, `#s <link>`) | El bot ignora el comando |
 | 10 comandos cada 10 s por persona | Avisa cuánto falta |
 | 3 conversiones pesadas por minuto | Avisa cuánto falta |
 | 10 stickers por hora por persona | Avisa en cuántos minutos puede hacer más |
@@ -188,10 +188,10 @@ el número de un bloqueo.
 
 ### Stickers desde links
 
-Manda `!s` o `!s+a` seguido del link de un video, por ejemplo
-`!s https://vm.tiktok.com/...`. El bot baja el video, le quita los bordes
+Manda `#s` o `#s+a` seguido del link de un video, por ejemplo
+`#s https://vm.tiktok.com/...`. El bot baja el video, le quita los bordes
 negros y lo recorta en cuadrado. Si agregas `completo`, no lo recorta y el
-video sale entero. Con `!s+a` el sticker lleva el sonido del video.
+video sale entero. Con `#s+a` el sticker lleva el sonido del video.
 
 Solo acepta links de TikTok, Facebook, X (Twitter), YouTube, Instagram y Pinterest. Con
 cualquier otro sitio responde que no está permitido.
@@ -209,7 +209,7 @@ De Pinterest acepta pines de video y de imagen, también los links cortos
 El video puede pesar hasta 50MB y durar hasta 2 minutos (en Instagram no
 se revisa la duración). El sticker usa los primeros 12 segundos.
 
-**Links:** `!s <link>` necesita [yt-dlp](https://github.com/yt-dlp/yt-dlp) para TikTok,
+**Links:** `#s <link>` necesita [yt-dlp](https://github.com/yt-dlp/yt-dlp) para TikTok,
 Facebook, X, YouTube y Pinterest, e [instaloader](https://instaloader.github.io/) para Instagram. Los dos son
 opcionales: sin ellos, todo lo demás funciona igual.
 
@@ -252,7 +252,7 @@ stickers tardan más que en uno de gama alta o en una PC.
 
 Las fotos salen rápido casi en cualquier dispositivo. Los videos tardan más,
 porque el bot los convierte varias veces, bajando la calidad cada vez, hasta
-que el sticker pesa lo que WhatsApp permite. `!s+a` tarda un poco más porque
+que el sticker pesa lo que WhatsApp permite. `#s+a` tarda un poco más porque
 también saca el audio. Con un link, primero tiene que bajar el video, así que
 ahí también cuenta tu internet.
 

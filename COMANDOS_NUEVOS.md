@@ -11,7 +11,7 @@ El prefijo de todos los comandos es `#`.
 - RPG básico: `!perfil`, `!aventura`, `!trabajar`, `!inventario`.
 - Ventas: `!stock`, `!netflix`, `!pago`, `!combos`, `!peliculas`, `!tramites`, `!canvas`, `!reglas`, `!soporte`, `!promo`.
 - Facturas: `!addfactura cliente | concepto | monto`, `!delfactura ID`, `!facpaga ID`, `!verfac [ID]`.
-- Stickers: se mantienen los comandos existentes y se agregan `!qc`, `!qc2`, `!texto`, `!ssa`, `!ss`.
+- Stickers: usa `#s` para fotos/videos y `#s+a` para videos con audio; también existen `#qc`, `#qc2` y `#texto` para texto sobre el sticker.
 - Conversión de stickers: se mantienen los comandos existentes y se agregan `!tovideo` y `!gifvideo`.
 
 ## Configuración de ventas
@@ -53,7 +53,7 @@ Los siguientes comandos están registrados y responden con instrucciones de conf
 - Descargas/búsqueda: `!play`, `!play2`, `!ytmp3`, `!ytmp4`, `!tiktok`, `!fb`, `!ig`, `!spotify`, `!mediafire`, `!apk`, `!x`, `!twitter`, `!tw`, `!pixai`, `!tiktoksearch`, `!yts`, `!tiktokstalk`.
 - Herramientas adicionales: `!tomp3`, `!toaudio`, `!hd`, `!tts`, `!tourl`, `!whatmusic` y comandos de colección de stickers.
 
-Para convertir medios desde un enlace, la opción funcional incluida es `!s <enlace>`, usando `yt-dlp` o `instaloader` según el sitio. Para IA, TTS, hosting de archivos o búsquedas se necesita elegir un proveedor y configurar sus credenciales; no se recomienda usar APIs públicas desconocidas.
+Para convertir medios desde un enlace, la opción funcional incluida es `#s <enlace>`, usando `yt-dlp` o `instaloader` según el sitio. Para IA, TTS, hosting de archivos o búsquedas se necesita elegir un proveedor y configurar sus credenciales; no se recomienda usar APIs públicas desconocidas.
 
 ## Instalación en Termux
 
