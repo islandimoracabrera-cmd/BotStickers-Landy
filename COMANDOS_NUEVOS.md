@@ -57,7 +57,7 @@ privados ni contenido que infrinja derechos.
 
 ## IA
 
-`!chat`, `!chatgpt`, `!gemini` y `!dalle` funcionan solo con las variables de entorno correspondientes, por ejemplo `OPENAI_API_KEY` y `GEMINI_API_KEY`. Nunca publiques esas claves.
+Solo `!chat <pregunta>` está disponible y usa `GEMINI_API_KEY` configurada en la sesión local de Termux. Nunca publiques esa clave.
 
 ## Controles exclusivos del dueño
 

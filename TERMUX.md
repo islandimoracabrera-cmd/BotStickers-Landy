@@ -58,13 +58,13 @@ Para activar IA, configura las claves solo en la sesión local de Termux; nunca
 las publiques en GitHub:
 
 ```bash
-export OPENAI_API_KEY="tu_clave_de_openai"
-export GEMINI_API_KEY="tu_clave_de_gemini"
+export GEMINI_API_KEY="tu_clave_nueva_de_gemini"
 ```
 
-Después inicia el bot con `bash start.sh`. Así funcionan `!chatgpt`, `!chat`,
-`!gemini` y `!dalle`. Si no configuras las claves, el bot mostrará un mensaje
-indicando qué variable falta.
+Después inicia el bot con `bash start.sh`. El único comando de IA es
+`!chat <pregunta>`. Si no configuras la clave, el bot mostrará un mensaje
+indicando qué variable falta. Nunca escribas la clave en GitHub ni en archivos
+que vayas a compartir.
 
 ## Mantenerlo activo
 

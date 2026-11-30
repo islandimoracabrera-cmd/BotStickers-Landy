@@ -37,7 +37,7 @@ const OWNER_MENU_COMMANDS = new Set([
 const PUBLIC_COMMANDS = new Set([
   '!cm1', '!ping', '!speedtest', '!creador', '!info', '!grupo', '!admins', '!tagall', '!reglas',
   '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap',
-  '!perfil', '!aventura', '!trabajar', '!inventario', '!car', '!chat', '!chatgpt', '!gemini', '!dalle',
+  '!perfil', '!aventura', '!trabajar', '!inventario', '!car', '!chat',
   '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!tomp3', '!toaudio',
   '!s', '!sticker', '!stiker', '!s+a', '!qc', '!qc2', '!texto', '!toimg', '!stickertoimg', '!s2img',
   '!tomp4', '!stickertovideo', '!s2mp4', '!tovideo', '!gifvideo', '!recortar', '!1:1', '!1x1', '!square', '!s-name',

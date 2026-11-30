@@ -6,7 +6,7 @@ const { getSetting, setSetting, isChatAllowed } = require('../config/settings');
 const { createStore } = require('../utils/jsonStore');
 const { findLink } = require('../utils/linkMedia');
 const { downloadForCommand, sendDownloaded, removeDownloaded } = require('../utils/downloadCommands');
-const { askOpenAI, askGemini, createOpenAIImage } = require('../utils/aiCommands');
+const { askGemini } = require('../utils/aiCommands');
 const { convertReplyToMp3 } = require('../utils/convertCommands');
 
 const store = createStore('bot-data.json', {
@@ -92,7 +92,7 @@ const menu = `╭━━━━━━━━━━━━━━━━━━━━╮
 ╰──────────────❦
 
 ╭─❦ *INTELIGENCIA ARTIFICIAL*
-│ ✦ !chat  ✦ !chatgpt  ✦ !gemini  ✦ !dalle
+│ ✦ !chat <pregunta>
 ╰──────────────❦
 
 ╭─❦ *ADMINISTRACIÓN DEL DUEÑO*
@@ -162,8 +162,7 @@ function publicCommandsMenu() {
     '╰───────────❦',
     '',
     '╭──❦ *IA*',
-    '│ ✦ !chat / !chatgpt',
-    '│ ✦ !gemini / !dalle',
+    '│ ✦ !chat <pregunta>',
     '╰───────────❦',
   ];
   lines.push('', '╭──❦ *STICKERS SIEMPRE ACTIVOS*', '│ ✦ !s / !s+a / !sticker', '│ ✦ !texto / !qc / !qc2 / !s-name', '╰───────────❦');
@@ -592,23 +591,10 @@ async function handler(message, sock, reply, isGroup, body) {
     }
     return;
   }
-  if (['!chat', '!chatgpt'].includes(cmd)) {
+  if (cmd === '!chat') {
     const prompt = text(body, cmd);
     if (!prompt) return reply(`Uso: ${cmd} escribe tu pregunta`);
-    try { return reply(await askOpenAI(prompt)); } catch (err) { return reply(err.message); }
-  }
-  if (cmd === '!gemini') {
-    const prompt = text(body, cmd);
-    if (!prompt) return reply('Uso: !gemini escribe tu pregunta');
     try { return reply(await askGemini(prompt)); } catch (err) { return reply(err.message); }
-  }
-  if (cmd === '!dalle') {
-    const prompt = text(body, cmd);
-    if (!prompt) return reply('Uso: !dalle describe la imagen que quieres crear');
-    try {
-      const image = await createOpenAIImage(prompt);
-      return sock.sendMessage(message.key.remoteJid, { image, mimetype: 'image/png' }, { quoted: message });
-    } catch (err) { return reply(err.message); }
   }
   if (cmd === '!tomp3' || cmd === '!toaudio') return convertReplyToMp3(message, sock, reply);
 }
@@ -682,7 +668,7 @@ module.exports = {
   aliases: [
     '!ayuda', '!help', '!cm1', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
     '!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink', '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario',
-    '!chat', '!chatgpt', '!gemini', '!dalle', '!car', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!tomp3', '!toaudio',
+    '!chat', '!car', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!tomp3', '!toaudio',
   ],
   handler,
   onGroupParticipantsUpdate,
