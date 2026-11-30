@@ -66,6 +66,7 @@ function publicCommandsMenu() {
     '│ ✦ !parejas / !ship',
     '│ ✦ !kiss / !slap',
     '│ ✦ !topkiss / !topslap',
+    '│ ✦ !car 1-5 — carrera de carros',
     '╰───────────❦',
     '',
     '╭──❦ *RPG Y PERFIL*',
@@ -101,6 +102,7 @@ const dares = [
   'Manda un audio diciendo una frase divertida.', 'Saluda a la última persona que escribió.',
 ];
 const personalities = ['Líder', 'Creativo/a', 'Aventurero/a', 'Analítico/a', 'Pacificador/a', 'Comediante'];
+const CAR_EMOJIS = ['🚘', '🚗', '🏎️', '🚔', '🛒'];
 const text = (body, cmd) => body.trim().slice(cmd.length).trim();
 
 function mentionedJid(message) {
@@ -190,6 +192,104 @@ async function profileCommand(message, sock, reply, body, cmd) {
     text: `${caption}\nFoto: no es pública o WhatsApp no permitió consultarla.`,
     mentions: [target],
   }, { quoted: message });
+}
+
+function carBoard(game) {
+  const picked = new Map(Object.entries(game.picks || {}));
+  return CAR_EMOJIS.map((emoji, index) => {
+    const number = index + 1;
+    const users = [...picked.entries()]
+      .filter(([, car]) => Number(car) === number)
+      .map(([jid]) => mention(jid));
+    return `carro ${number}: ${emoji}${users.length ? ` — elegido por ${users.join(', ')}` : ''}`;
+  }).join('\n');
+}
+
+async function carGame(message, sock, reply, body, isGroup) {
+  if (!isGroup) return reply('!car solo funciona dentro de un grupo.');
+  const jid = message.key.remoteJid;
+  const user = cleanJid(message.key.participant || jid);
+  const state = chatState(jid);
+  const now = Date.now();
+  const nextAt = Number(state.carNextAt) || 0;
+  if (nextAt > now && !state.carGame?.active) {
+    const minutes = Math.ceil((nextAt - now) / 60000);
+    return reply(`Este minijuego ya terminó. Podrá jugarse de nuevo en aproximadamente ${minutes} minuto${minutes === 1 ? '' : 's'}.`);
+  }
+  if (!state.carGame || !state.carGame.active) {
+    state.carGame = { active: true, picks: {}, startedAt: now };
+    save();
+  }
+  const game = state.carGame;
+  const choice = text(body, '!car').trim();
+  if (!choice) {
+    return reply(`🏁 *CARRERA DE CARROS* 🏁\n\n${carBoard(game)}\n\nCada usuario puede elegir un carro una sola vez.\nUsa: !car <1, 2, 3, 4 o 5>\nSe necesitan 5 participantes distintos.`);
+  }
+  if (!/^[1-5]$/.test(choice)) return reply('Elige un carro válido del 1 al 5. Ejemplo: !car 3');
+  if (Object.prototype.hasOwnProperty.call(game.picks, user)) {
+    return reply(`Ya elegiste el carro ${game.picks[user]}. Cada usuario solo puede elegir una vez en esta ronda.`);
+  }
+  if (Object.values(game.picks).includes(Number(choice))) {
+    return reply(`El carro ${choice} ya fue elegido por otro usuario. Elige otro carro disponible.`);
+  }
+  game.picks[user] = Number(choice);
+  save();
+  const participants = Object.keys(game.picks);
+  if (participants.length < 5) {
+    return sock.sendMessage(jid, {
+      text: `✅ ${mention(user)} eligió el carro ${choice}: ${CAR_EMOJIS[Number(choice) - 1]}\n\n${carBoard(game)}\n\nFaltan ${5 - participants.length} participante${participants.length === 1 ? '' : 's'} para sortear.`,
+      mentions: participants,
+    }, { quoted: message });
+  }
+
+  const winnerCar = Math.floor(Math.random() * CAR_EMOJIS.length) + 1;
+  const winnerUsers = participants.filter((id) => Number(game.picks[id]) === winnerCar);
+  let loading;
+  try {
+    loading = await sock.sendMessage(jid, {
+      text: `🏁 Los 5 carros ya fueron elegidos.\n\n${carBoard(game)}\n\n⏳ Cargando el ganador`,
+      mentions: participants,
+    }, { quoted: message });
+    for (let second = 1; second <= 60; second++) {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const dots = '.'.repeat((second % 3) + 1);
+      if (loading?.key) {
+        try {
+          await sock.sendMessage(jid, {
+            text: `🏁 Los 5 carros ya fueron elegidos.\n\n⏳ Cargando el ganador${dots}\nTiempo: ${second}/60 segundos`,
+            edit: loading.key,
+          });
+        } catch {}
+      }
+    }
+    state.carNextAt = Date.now() + 30 * 60 * 1000;
+    state.carGame = { active: false, picks: {}, finishedAt: Date.now() };
+    for (const winner of winnerUsers) profileFor(winner).coins += 20;
+    save();
+    const winnerText = winnerUsers.length
+      ? `${winnerUsers.map(mention).join(', ')} recibió${winnerUsers.length > 1 ? 'eron' : ''} 20 monedas.`
+      : 'Nadie eligió ese carro, así que no hubo ganador para entregar monedas.';
+    if (loading?.key) {
+      try {
+        return await sock.sendMessage(jid, {
+          text: `🏆 *¡GANADOR!*
+
+Ganó el carro ${winnerCar}: ${CAR_EMOJIS[winnerCar - 1]}
+${winnerText}
+
+El minijuego volverá a estar disponible en 30 minutos.`,
+          mentions: winnerUsers,
+          edit: loading.key,
+        });
+      } catch {}
+    }
+    return reply(`🏆 Ganó el carro ${winnerCar}: ${CAR_EMOJIS[winnerCar - 1]}\n${winnerText}`);
+  } catch (error) {
+    state.carNextAt = Date.now() + 30 * 60 * 1000;
+    state.carGame = { active: false, picks: {}, finishedAt: Date.now() };
+    save();
+    return reply('La carrera terminó, pero no pude actualizar el mensaje final. Intenta de nuevo más tarde.');
+  }
 }
 
 async function groupMetadata(sock, jid) {
@@ -307,6 +407,7 @@ async function handler(message, sock, reply, isGroup, body) {
   if (cmd === '!speedtest') return reply(`Bot activo. Memoria usada: ${(process.memoryUsage().rss / 1048576).toFixed(1)} MB.`);
   if (cmd === '!creador') return reply('╭──❦ *BOT DE LANDY* ❦\n│ ✦ Creado para stickers, descargas, juegos y automatizaciones.\n│ ✦ Prefijo oficial: !\n╰───────────❦');
   if (cmd === '!info') return reply(`Bot de Landy\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: !s y !s+a)`);
+  if (cmd === '!car') return carGame(message, sock, reply, body, isGroup);
   if (isGroup && ['!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink'].includes(cmd)) return groupCommand(message, sock, reply, body, cmd);
   if (cmd === '!perfil') return profileCommand(message, sock, reply, body, cmd);
   if (['!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!aventura', '!trabajar', '!inventario'].includes(cmd)) return game(message, sock, reply, body, cmd);
@@ -421,7 +522,7 @@ module.exports = {
   aliases: [
     '!ayuda', '!help', '!cm1', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
     '!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink', '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario',
-    '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk',
+    '!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai', '!car', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk', '!tomp3', '!toaudio', '!hd', '!tts', '!ff', '!ff2', '!ver', '!perfil2', '!get', '!xxx', '!tourl', '!whatmusic', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk',
   ],
   handler,
   onGroupParticipantsUpdate,

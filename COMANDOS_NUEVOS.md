@@ -1,5 +1,14 @@
 # Comandos actuales de BotStickers-Landy
 
+## Minijuego de carros
+
+`!car` muestra cinco carros disponibles. Cada integrante puede elegir un carro
+una sola vez con `!car 1`, `!car 2`, `!car 3`, `!car 4` o `!car 5`; cada carro
+solo puede ser elegido por una persona. Cuando participan cinco integrantes,
+el bot sortea el carro ganador, actualiza el mensaje durante un minuto y entrega
+20 monedas al integrante que eligió el carro ganador. Después de terminar,
+la carrera queda en espera durante 30 minutos por grupo.
+
 El prefijo oficial es `!`. Los aliases antiguos con `#` ya no forman parte de la documentación ni de la configuración recomendada.
 
 ## Información y menús
