@@ -33,8 +33,9 @@ así que puedes abrirlos y leer lo que hacen.
 
 - Al instalarse, descarga lo que necesita de Termux (pkg) y de npm, que
   son los sitios oficiales.
-- yt-dlp e instaloader no vienen con el bot. Si quieres stickers desde
-  links, los instalas tú con pkg, winget o pip, desde sus sitios oficiales.
+- `start.sh` detecta yt-dlp e instaloader. En Termux intenta instalarlos
+  automáticamente desde los paquetes oficiales; fuera de Termux muestra el
+  comando exacto si faltan.
 - Cuando arranca, consulta en GitHub cuál es la versión actual de
   WhatsApp Web. Después solo habla con WhatsApp.
 - Al iniciarlo, revisa en GitHub si hay una versión nueva del bot. Solo
@@ -220,20 +221,21 @@ El video puede pesar hasta 50MB y durar hasta 2 minutos (en Instagram no
 se revisa la duración). El sticker usa los primeros 12 segundos.
 
 **Links:** `!s <link>` necesita [yt-dlp](https://github.com/yt-dlp/yt-dlp) para TikTok,
-Facebook, X, YouTube y Pinterest, e [instaloader](https://instaloader.github.io/) para Instagram. Los dos son
-opcionales: sin ellos, todo lo demás funciona igual.
+Facebook, X, YouTube y Pinterest, e [instaloader](https://instaloader.github.io/) para Instagram.
+En Termux, `start.sh` intenta instalar ambos automáticamente; si la instalación falla,
+el propio arranque y los comandos indican cómo corregirlo.
 
 Copia y pega cada línea por separado. Los integrantes pueden usar siempre las descargas
 y la creación de stickers, sujetos a los límites anti-spam y a las dependencias instaladas.
 
-Termux:
+Termux (instalación manual si `start.sh` no pudo hacerlo):
 
 ```
 pkg install -y yt-dlp python
 ```
 
 ```
-pip install instaloader
+python -m pip install --upgrade instaloader
 ```
 
 Windows (cmd o PowerShell):

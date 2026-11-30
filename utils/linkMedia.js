@@ -6,6 +6,7 @@
 const { execFile } = require('child_process');
 const { existsSync } = require('fs');
 const fsp = require('fs/promises');
+const os = require('os');
 const path = require('path');
 const { filepathTemp } = require('./common');
 const { resolveFfmpegPath } = require('./ffmpegBin');
@@ -41,8 +42,8 @@ const SITES_TEXT = 'TikTok, Facebook, X, YouTube, Instagram o Pinterest';
 const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
 const IG_SHORTCODE_RE = /\/(?:p|reels?|tv)\/([A-Za-z0-9_-]{5,})/;
 const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
-const MISSING_MSG = 'Falta instalar yt-dlp, todavía no puedo bajar links.';
-const IG_MISSING_MSG = 'Falta instalar instaloader, todavía no puedo bajar links de Instagram.';
+const MISSING_MSG = `Falta yt-dlp. Instálalo con: ${process.env.PREFIX?.includes('com.termux') ? 'pkg install -y yt-dlp' : 'python3 -m pip install --user yt-dlp'}`;
+const IG_MISSING_MSG = `Falta instaloader. Instálalo con: ${process.env.PREFIX?.includes('com.termux') ? 'pkg install -y python && python -m pip install instaloader' : 'python3 -m pip install --user instaloader'}`;
 let ytDlpMissing = false;
 let instaloaderMissing = false;
 
@@ -56,14 +57,16 @@ function missingToolMsg(url) {
 function ytDlpPath() {
   if (process.env.YTDLP_PATH) return process.env.YTDLP_PATH;
   const local = path.join(__dirname, '..', 'bin', 'yt-dlp');
-  return existsSync(local) ? local : 'yt-dlp';
+  const user = path.join(os.homedir(), '.local', 'bin', 'yt-dlp');
+  return existsSync(local) ? local : existsSync(user) ? user : 'yt-dlp';
 }
 
 /** Ruta de instaloader: INSTALOADER_PATH, bin/instaloader del proyecto o el del sistema. */
 function instaloaderPath() {
   if (process.env.INSTALOADER_PATH) return process.env.INSTALOADER_PATH;
   const local = path.join(__dirname, '..', 'bin', 'instaloader');
-  return existsSync(local) ? local : 'instaloader';
+  const user = path.join(os.homedir(), '.local', 'bin', 'instaloader');
+  return existsSync(local) ? local : existsSync(user) ? user : 'instaloader';
 }
 
 execFile(ytDlpPath(), ['--version'], { timeout: 30 * 1000 }, (err) => {

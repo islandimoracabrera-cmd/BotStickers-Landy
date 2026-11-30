@@ -56,10 +56,10 @@ cd ~/BotStickers-Landy
 bash start.sh</code></pre>
   <p><code>start.sh</code> instalará Node.js LTS, FFmpeg, fuentes y las dependencias de npm. La primera instalación puede tardar varios minutos.</p>
 
-  <h2>4. Instalar descargas opcionales</h2>
-  <p>Solo necesitas esto para convertir enlaces de TikTok, YouTube, Facebook, X, Pinterest o Instagram:</p>
+  <h2>4. Comprobar las descargas</h2>
+  <p><code>start.sh</code> intenta instalar automáticamente estas herramientas para que funcionen TikTok, YouTube, Facebook, X, Pinterest e Instagram. Si muestra que alguna falta, ejecuta:</p>
   <pre><code>pkg install -y yt-dlp python
-pip install instaloader</code></pre>
+python -m pip install --upgrade instaloader</code></pre>
 
   <h2>5. Conectar la cuenta de WhatsApp</h2>
   <ol class="steps">

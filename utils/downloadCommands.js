@@ -4,6 +4,7 @@ const fs = require('fs/promises');
 const path = require('path');
 const { execFile } = require('child_process');
 const { existsSync } = require('fs');
+const os = require('os');
 const { filepathTemp } = require('./common');
 const { resolveFfmpegPath } = require('./ffmpegBin');
 const { downloadLink } = require('./linkMedia');
@@ -11,11 +12,15 @@ const { downloadLink } = require('./linkMedia');
 const MAX_BYTES = 50 * 1024 * 1024;
 const TIMEOUT = 120 * 1000;
 const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
+const YTDLP_INSTALL = process.env.PREFIX?.includes('com.termux')
+  ? 'pkg install -y yt-dlp'
+  : 'python3 -m pip install --user yt-dlp';
 
 function ytDlpPath() {
   if (process.env.YTDLP_PATH) return process.env.YTDLP_PATH;
   const local = path.join(__dirname, '..', 'bin', 'yt-dlp');
-  return existsSync(local) ? local : 'yt-dlp';
+  const user = path.join(os.homedir(), '.local', 'bin', 'yt-dlp');
+  return existsSync(local) ? local : existsSync(user) ? user : 'yt-dlp';
 }
 
 function run(bin, args) {
@@ -50,7 +55,7 @@ async function downloadYoutube(url, audio = false) {
     if (stat.size > MAX_BYTES) throw new Error('El archivo pesa más de 50MB.');
     return { file, isVideo: !audio, isAudio: audio };
   } catch (err) {
-    if (err.code === 'ENOENT') throw new Error('Falta yt-dlp. Instálalo con: pkg install -y yt-dlp');
+    if (err.code === 'ENOENT') throw new Error(`Falta yt-dlp. Instálalo con: ${YTDLP_INSTALL}`);
     if (err.killed) throw new Error('La descarga tardó demasiado.');
     throw new Error(`No se pudo descargar el enlace: ${String(err.stderr || err.message).trim().slice(-220)}`);
   }

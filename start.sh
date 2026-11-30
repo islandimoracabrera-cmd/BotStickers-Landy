@@ -126,20 +126,36 @@ if ! ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libwebp; then
   echo "ffmpeg no tiene libwebp, los stickers no van a funcionar."
 fi
 
-if ! command -v yt-dlp >/dev/null && [ ! -x bin/yt-dlp ] && [ -z "$YTDLP_PATH" ]; then
+if ! command -v yt-dlp >/dev/null && [ ! -x bin/yt-dlp ] && [ ! -x "$HOME/.local/bin/yt-dlp" ] && [ -z "$YTDLP_PATH" ]; then
   if [ "$IS_TERMUX" = 1 ]; then
-    echo "Opcional: para hacer stickers desde links (!s <link>) instala yt-dlp: pkg install -y yt-dlp"
+    echo "Falta yt-dlp. Intentando instalarlo para activar las descargas..."
+    pkg install -y yt-dlp >/dev/null 2>&1 || {
+      pkg install -y python >/dev/null 2>&1 && python -m pip install --upgrade yt-dlp || true
+    }
   else
-    echo "Opcional: para hacer stickers desde links (!s <link>) instala yt-dlp."
+    echo "Aviso: falta yt-dlp. Instálalo con el gestor de tu sistema o: python3 -m pip install --user yt-dlp"
   fi
 fi
 
-if ! command -v instaloader >/dev/null && [ ! -x bin/instaloader ] && [ -z "$INSTALOADER_PATH" ]; then
+if ! command -v instaloader >/dev/null && [ ! -x bin/instaloader ] && [ ! -x "$HOME/.local/bin/instaloader" ] && [ -z "$INSTALOADER_PATH" ]; then
   if [ "$IS_TERMUX" = 1 ]; then
-    echo "Opcional: para stickers desde links de Instagram instala instaloader: pkg install -y python && pip install instaloader"
+    echo "Falta instaloader. Intentando instalarlo para activar Instagram..."
+    pkg install -y python >/dev/null 2>&1 && python -m pip install --upgrade instaloader || true
   else
-    echo "Opcional: para stickers desde links de Instagram instala instaloader: pip install instaloader"
+    echo "Aviso: falta instaloader para Instagram. Instálalo con: python3 -m pip install --user instaloader"
   fi
+fi
+
+echo "Diagnóstico de descargas:"
+if command -v yt-dlp >/dev/null || [ -x bin/yt-dlp ] || [ -x "$HOME/.local/bin/yt-dlp" ]; then
+  echo "  yt-dlp: OK"
+else
+  echo "  yt-dlp: FALTA (TikTok, Facebook, X, YouTube y Pinterest no funcionarán)"
+fi
+if command -v instaloader >/dev/null || [ -x bin/instaloader ] || [ -x "$HOME/.local/bin/instaloader" ]; then
+  echo "  instaloader: OK"
+else
+  echo "  instaloader: FALTA (Instagram no funcionará)"
 fi
 
 MISSING=$(node -e '

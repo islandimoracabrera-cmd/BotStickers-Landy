@@ -36,7 +36,11 @@ Los integrantes pueden usar `!s`, `!s+a` y `!texto` siempre. Estas funciones per
 
 `!ytmp3`, `!ytmp4`, `!tiktok`, `!fb`, `!ig`, `!play` y `!play2` usan enlaces públicos compatibles y están disponibles siempre para los integrantes.
 
-En Termux instala las dependencias necesarias con `pkg install -y ffmpeg python` y `pkg install -y yt-dlp`; para Instagram puede ser necesario `pip install instaloader`. El bot valida enlaces, aplica límites de tamaño y elimina temporales al terminar. No se deben usar enlaces privados ni contenido que infrinja derechos.
+En Termux, `start.sh` intenta instalar automáticamente `yt-dlp` e `instaloader`.
+Si falla, ejecuta `pkg install -y yt-dlp python` y luego
+`python -m pip install --upgrade instaloader`. El bot valida enlaces, aplica
+límites de tamaño y elimina temporales al terminar. No se deben usar enlaces
+privados ni contenido que infrinja derechos.
 
 ## IA
 

@@ -28,13 +28,15 @@ npm install
 bash start.sh
 ```
 
-El script comprueba Node.js, ffmpeg y las dependencias. Luego permite vincular el número del bot con QR o código de vinculación.
+El script comprueba Node.js, ffmpeg y las dependencias. También intenta instalar
+automáticamente `yt-dlp` e `instaloader`, necesarios para las descargas. Luego
+permite vincular el número del bot con QR o código de vinculación.
 
-Para stickers desde enlaces:
+Si el arranque no pudo instalar las herramientas de enlaces, ejecuta manualmente:
 
 ```bash
 pkg install -y yt-dlp python
-pip install instaloader
+python -m pip install --upgrade instaloader
 ```
 
 Con esas herramientas funcionan `!tiktok <link>`, `!fb <link>`, `!ig <link>`,
