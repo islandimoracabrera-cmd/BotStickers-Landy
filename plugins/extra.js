@@ -249,12 +249,15 @@ function recordMessage(message) {
 
 async function profileCommand(message, sock, reply, body, cmd) {
   const requested = profileTarget(message, body, cmd);
-  const identity = await resolveIdentity(sock, message.key.remoteJid, requested, message.pushName || '');
+  const sender = cleanJid(message.key.participant || message.key.remoteJid);
+  const fallbackName = cleanJid(requested) === sender ? message.pushName || '' : '';
+  const identity = await resolveIdentity(sock, message.key.remoteJid, requested, fallbackName);
   const target = identity.jid;
   const profile = profileFor(target);
   const phone = identity.number ? `+${identity.number}` : 'No disponible desde este grupo';
   const userMention = mention(target);
-  const caption = `*[BOT]* Perfil de ${userMention}\nNombre: ${identity.name}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
+  const displayName = identity.name === 'Sin nombre disponible' ? userMention : identity.name;
+  const caption = `*[BOT]* Perfil de ${userMention}\nNombre: ${displayName}\nNúmero: ${phone}\nUsuario: ${userMention}\nXP: ${profile.xp}\nMonedas: ${profile.coins}\nInventario: ${profile.inventory.length} items recolectados`;
   try {
     const picture = await sock.profilePictureUrl(target, 'image');
     const response = await fetch(picture, { signal: AbortSignal.timeout(30 * 1000) });
