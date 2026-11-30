@@ -53,7 +53,20 @@ function phoneFromLid(jid) {
  * WhatsApp manda un LID) y, si hace falta, el mapeo LID → número de la sesión.
  */
 function isOwnerMessage(key, senderId) {
-  const candidates = [senderId, key?.participantAlt, key?.remoteJidAlt, key?.senderPn, phoneFromLid(senderId)];
+  const candidates = [
+    senderId,
+    key?.participantAlt,
+    key?.participantPn,
+    key?.participantLid,
+    key?.remoteJidAlt,
+    key?.remoteJidPn,
+    key?.remoteJidLid,
+    key?.senderPn,
+    key?.senderLid,
+    phoneFromLid(senderId),
+    phoneFromLid(key?.participantLid),
+    phoneFromLid(key?.remoteJidLid),
+  ];
   return candidates.some((c) => c && isOwner(c));
 }
 

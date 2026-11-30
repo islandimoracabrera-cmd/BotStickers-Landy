@@ -166,6 +166,16 @@ function trackSentMessages(s) {
   };
 }
 
+function isSessionIdentity(message) {
+  if (message?.key?.fromMe) return true;
+  const own = [sock?.user?.id, sock?.user?.lid, sock?.user?.jid].filter(Boolean)
+    .map((id) => String(id).replace(/:\d+(?=@)/, '@'));
+  const candidates = [message?.key?.participant, message?.key?.participantAlt, message?.key?.remoteJid]
+    .filter(Boolean)
+    .map((id) => String(id).replace(/:\d+(?=@)/, '@'));
+  return candidates.some((candidate) => own.includes(candidate));
+}
+
 function startLoadingReaction(message, sock) {
   let active = true;
   let shown = false;
@@ -212,7 +222,7 @@ async function handleMessage(message) {
 
   const isGroup = chatId.endsWith('@g.us');
   const senderId = (message.key.participant || chatId).replace(/:\d+@/, '@');
-  const owner = fromMe || isOwnerMessage(message.key, senderId);
+  const owner = isSessionIdentity(message) || isOwnerMessage(message.key, senderId);
   if (!owner && (plugin.ownerOnly || !isChatAllowed(isGroup, chatId))) return;
 
   const reply = async (txt) => {
