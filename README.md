@@ -14,11 +14,11 @@ así que puedes abrirlos y leer lo que hacen.
 
 - Se conecta a tu WhatsApp como dispositivo vinculado, igual que
   WhatsApp Web.
-- Responde solo cuando alguien manda un comando (#s, #s+a, #toimg,
-  #tomp4, #recortar, #s-name y los del dueño). Nunca manda mensajes por
+- Responde solo cuando alguien manda un comando (!s, !s+a, !toimg,
+  !tomp4, !recortar, !s-name y los del dueño). Nunca manda mensajes por
   su cuenta ni publica estados.
-- Los comandos del dueño (#grupos, #privado, #limite, #listagrupos,
-  #permitir, #quitar y #paquete) solo funcionan con tu número personal. Si otra persona los
+- Los comandos del dueño (!grupos, !privado, !limite, !listagrupos,
+  !permitir, !quitar y !paquete) solo funcionan con tu número personal. Si otra persona los
   manda, el bot no le contesta.
 - Convierte en stickers las fotos y videos que le mandan, y borra solo
   los archivos temporales.
@@ -39,7 +39,7 @@ así que puedes abrirlos y leer lo que hacen.
   WhatsApp Web. Después solo habla con WhatsApp.
 - Al iniciarlo, revisa en GitHub si hay una versión nueva del bot. Solo
   la descarga si tú aceptas.
-- Si alguien usa `#s <link>`, el bot baja ese video del sitio del link
+- Si alguien usa `!s <link>`, el bot baja ese video del sitio del link
   (TikTok, Facebook, X, YouTube o Pinterest con yt-dlp; Instagram con instaloader). Solo
   baja videos públicos y no pide tu cuenta de ninguno de esos sitios. Las
   fotos de Pinterest las baja el bot directo de los servidores de imágenes
@@ -67,7 +67,7 @@ También puedes cerrar la sesión desde WhatsApp, en Dispositivos
 vinculados.
 
 Tu número de dueño se guarda en `config/owners.json`, y lo que eliges con
-#grupos, #privado, #limite, #permitir y #paquete se guarda en `config/settings.json`. Los
+!grupos, !privado, !limite, !permitir y !paquete se guarda en `config/settings.json`. Los
 dos archivos se quedan en tu teléfono o en tu PC.
 
 #### Cosas a tener en cuenta
@@ -76,8 +76,8 @@ dos archivos se quedan en tu teléfono o en tu PC.
   hay un riesgo pequeño de que bloqueen el número. Si te preocupa, usa
   un número que no sea el principal.
 - Lo mejor es que el bot lo uses solo tú o un grupo pequeño. Mientras
-  menos gente mande comandos, menos riesgo hay. Con `#privado off` el
-  bot deja de responder en chats privados, y con `#permitir` puedes
+  menos gente mande comandos, menos riesgo hay. Con `!privado off` el
+  bot deja de responder en chats privados, y con `!permitir` puedes
   dejarlo solo en los grupos que elijas.
 - Escribe bien tu número de dueño. La persona que tenga ese número
   puede usar el bot sin límites y manejar sus comandos.
@@ -101,19 +101,19 @@ https://github.com/user-attachments/assets/dbd03b35-76f3-4806-a1fa-f1958b2dbc60
 
 | Comando | Qué hace |
 | --- | --- |
-| `#s` | Convierte una foto o video en sticker |
-| `#s "hola"` | Sticker con el texto "hola" abajo al responder a una foto o video |
-| `#s <link>` | Sticker desde un link (TikTok, Facebook, X, YouTube, Instagram o Pinterest), recortado cuadrado y centrado |
-| `#s <link> completo` | Igual, pero con el video completo centrado (sin recortar) |
-| `#s+a` | Sticker de video con sonido |
-| `#s+a <link>` | Sticker con sonido desde un link |
-| `#toimg` | Sticker a imagen |
-| `#tomp4` | Sticker animado a video |
-| `#recortar` | Recorta las dimensiones de un video a 1:1 |
-| `#s-name "paquete" "autor"` | Cambia el nombre y el autor de un sticker |
-| `#s-name "paquete"` | Cambia el nombre de un sticker y lo deja sin autor |
+| `!s` | Convierte una foto o video en sticker |
+| `!s "hola"` | Sticker con el texto "hola" abajo al responder a una foto o video |
+| `!s <link>` | Sticker desde un link (TikTok, Facebook, X, YouTube, Instagram o Pinterest), recortado cuadrado y centrado |
+| `!s <link> completo` | Igual, pero con el video completo centrado (sin recortar) |
+| `!s+a` | Sticker de video con sonido |
+| `!s+a <link>` | Sticker con sonido desde un link |
+| `!toimg` | Sticker a imagen |
+| `!tomp4` | Sticker animado a video |
+| `!recortar` | Recorta las dimensiones de un video a 1:1 |
+| `!s-name "paquete" "autor"` | Cambia el nombre y el autor de un sticker |
+| `!s-name "paquete"` | Cambia el nombre de un sticker y lo deja sin autor |
 
-Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `#s "hola"`, `#qc "hola"` o `#texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
+Manda el comando junto con la foto o el video, o respondiendo a un mensaje. Para añadir texto, responde a la foto o video con `!s "hola"`, `!qc "hola"` o `!texto "hola"`; estos comandos no crean stickers desde texto sin una imagen o video.
 
 ### Comandos para el dueño
 
@@ -127,23 +127,23 @@ chats privados.
 
 | Comando | Qué hace |
 | --- | --- |
-| `#grupos on` / `#grupos off` | Deja que el bot funcione o no en grupos |
-| `#privado on` / `#privado off` | Deja que el bot funcione o no en chats privados |
-| `#limite on` / `#limite off` | Activa o quita el límite de comandos para todos |
-| `#listagrupos` | Muestra los grupos donde está el bot |
-| `#permitir <número>` | Hace que el bot solo funcione en los grupos que permitas |
-| `#quitar <número>` | Quita un grupo de los permitidos |
-| `#paquete "nombre" "autor"` | Cambia el paquete y el autor de los stickers que hace el bot |
-| `#paquete "nombre" +n` | Cambia el paquete y deja como autor el nombre de quien hace el sticker |
-| `#paquete "nombre"` | Cambia el paquete y deja los stickers sin autor |
-| `#paquete reset` | Vuelve al paquete y al autor de siempre |
+| `!grupos on` / `!grupos off` | Deja que el bot funcione o no en grupos |
+| `!privado on` / `!privado off` | Deja que el bot funcione o no en chats privados |
+| `!limite on` / `!limite off` | Activa o quita el límite de comandos para todos |
+| `!listagrupos` | Muestra los grupos donde está el bot |
+| `!permitir <número>` | Hace que el bot solo funcione en los grupos que permitas |
+| `!quitar <número>` | Quita un grupo de los permitidos |
+| `!paquete "nombre" "autor"` | Cambia el paquete y el autor de los stickers que hace el bot |
+| `!paquete "nombre" +n` | Cambia el paquete y deja como autor el nombre de quien hace el sticker |
+| `!paquete "nombre"` | Cambia el paquete y deja los stickers sin autor |
+| `!paquete reset` | Vuelve al paquete y al autor de siempre |
 
-El número de `#permitir` y `#quitar` es el que aparece en `#listagrupos`.
-También puedes mandar `#permitir` o `#quitar` dentro del grupo, sin número.
+El número de `!permitir` y `!quitar` es el que aparece en `!listagrupos`.
+También puedes mandar `!permitir` o `!quitar` dentro del grupo, sin número.
 Si no hay grupos permitidos, el bot funciona en todos.
 
-Si no usas `#paquete`, los stickers salen con el paquete OPglobalBOT y con el
-nombre de quien los hizo como autor. Con `#paquete` todos salen con el
+Si no usas `!paquete`, los stickers salen con el paquete OPglobalBOT y con el
+nombre de quien los hizo como autor. Con `!paquete` todos salen con el
 paquete y el autor que elijas. Los stickers que ya estaban hechos no cambian.
 
 <details>
@@ -156,12 +156,12 @@ se satura. También evita que una sola persona ocupe el bot todo el tiempo.
 Estos límites sirven sobre todo si decides que más personas usen el bot,
 por ejemplo en un grupo o si compartes su número. Si lo usas solo
 tú o un grupo pequeño, casi no se notan, y puedes apagarlos
-con `#limite off`.
+con `!limite off`.
 
 | Límite | Qué pasa si alguien se pasa |
 | --- | --- |
 | 3 s entre un comando y otro | El bot ignora el comando |
-| 15 s entre conversiones pesadas (`#s+a`, `#tomp4`, `#recortar`, `#s <link>`) | El bot ignora el comando |
+| 15 s entre conversiones pesadas (`!s+a`, `!tomp4`, `!recortar`, `!s <link>`) | El bot ignora el comando |
 | 10 comandos cada 10 s por persona | Avisa cuánto falta |
 | 3 conversiones pesadas por minuto | Avisa cuánto falta |
 | 10 stickers por hora por persona | Avisa en cuántos minutos puede hacer más |
@@ -173,7 +173,7 @@ esa persona sin contestar.
 Al dueño no le aplica ningún límite, y sus comandos no cuentan para el
 límite del grupo.
 
-Con `#limite off` quitas estos límites para todos, y con `#limite on` los
+Con `!limite off` quitas estos límites para todos, y con `!limite on` los
 vuelves a activar. Aunque estén apagados, el bot sigue dejando una pausa
 corta entre cada mensaje y cada sticker que manda, y nunca envía más de
 20 stickers por minuto. Eso no se puede apagar, porque es lo que más protege
@@ -183,10 +183,10 @@ el número de un bloqueo.
 
 ### Stickers desde links
 
-Manda `#s` o `#s+a` seguido del link de un video, por ejemplo
-`#s https://vm.tiktok.com/...`. El bot baja el video, le quita los bordes
+Manda `!s` o `!s+a` seguido del link de un video, por ejemplo
+`!s https://vm.tiktok.com/...`. El bot baja el video, le quita los bordes
 negros y lo recorta en cuadrado. Si agregas `completo`, no lo recorta y el
-video sale entero. Con `#s+a` el sticker lleva el sonido del video.
+video sale entero. Con `!s+a` el sticker lleva el sonido del video.
 
 Solo acepta links de TikTok, Facebook, X (Twitter), YouTube, Instagram y Pinterest. Con
 cualquier otro sitio responde que no está permitido.
@@ -204,7 +204,7 @@ De Pinterest acepta pines de video y de imagen, también los links cortos
 El video puede pesar hasta 50MB y durar hasta 2 minutos (en Instagram no
 se revisa la duración). El sticker usa los primeros 12 segundos.
 
-**Links:** `#s <link>` necesita [yt-dlp](https://github.com/yt-dlp/yt-dlp) para TikTok,
+**Links:** `!s <link>` necesita [yt-dlp](https://github.com/yt-dlp/yt-dlp) para TikTok,
 Facebook, X, YouTube y Pinterest, e [instaloader](https://instaloader.github.io/) para Instagram. Los dos son
 opcionales: sin ellos, todo lo demás funciona igual.
 
@@ -247,7 +247,7 @@ stickers tardan más que en uno de gama alta o en una PC.
 
 Las fotos salen rápido casi en cualquier dispositivo. Los videos tardan más,
 porque el bot los convierte varias veces, bajando la calidad cada vez, hasta
-que el sticker pesa lo que WhatsApp permite. `#s+a` tarda un poco más porque
+que el sticker pesa lo que WhatsApp permite. `!s+a` tarda un poco más porque
 también saca el audio. Con un link, primero tiene que bajar el video, así que
 ahí también cuenta tu internet.
 

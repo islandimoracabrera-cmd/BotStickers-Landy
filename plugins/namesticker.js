@@ -192,12 +192,12 @@ const handler = async (message, sock, reply) => {
 
   const stickerMsg = resolveQuotedSticker(message);
   if (!stickerMsg) {
-    return reply('Responde a un sticker con:\n#s-name "paquete" "autor"\nO sin autor:\n#s-name "paquete"');
+    return reply('Responde a un sticker con:\n!s-name "paquete" "autor"\nO sin autor:\n!s-name "paquete"');
   }
 
-  const match = body.match(/^#s-name\s+[“"]([^“”"]+)[”"](?:\s+[“"]([^“”"]+)[”"])?/i);
+  const match = body.match(/^!s-name\s+[“"]([^“”"]+)[”"](?:\s+[“"]([^“”"]+)[”"])?/i);
   if (!match) {
-    return reply('Uso: #s-name "paquete" "autor"\nEjemplo: #s-name "mis stickers" "mi nombre"\nSin autor: #s-name "mis stickers"');
+    return reply('Uso: !s-name "paquete" "autor"\nEjemplo: !s-name "mis stickers" "mi nombre"\nSin autor: !s-name "mis stickers"');
   }
 
   const newName      = match[1];
@@ -259,6 +259,6 @@ const handler = async (message, sock, reply) => {
 };
 
 module.exports = {
-  command: '#s-name',
+  command: '!s-name',
   handler,
 };

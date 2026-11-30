@@ -148,18 +148,18 @@ async function downloadToFile(media, type, filePath, maxBytes) {
 }
 
 module.exports = {
-  command: '#recortar',
-  aliases: ['#1:1', '#1x1', '#square'],
+  command: '!recortar',
+  aliases: ['!1:1', '!1x1', '!square'],
   handler: async (message, sock, reply) => {
     const body   = getMessageContent(message);
     const chat   = message.key.remoteJid;
     const arg    = body.trim().split(/\s+/)[1];
 
     const usage =
-      `Uso: responde a un video con *#recortar [modo]* para dejarlo en 1:1\n` +
-      `• *#recortar* — recorta los lados (por defecto)\n` +
-      `• *#recortar barras* — video completo con barras negras\n` +
-      `• *#recortar blur* — video completo con fondo difuminado\n` +
+      `Uso: responde a un video con *!recortar [modo]* para dejarlo en 1:1\n` +
+      `• *!recortar* — recorta los lados (por defecto)\n` +
+      `• *!recortar barras* — video completo con barras negras\n` +
+      `• *!recortar blur* — video completo con fondo difuminado\n` +
       `Envíalo como *documento* para recibirlo en alta calidad.`;
 
     const mode = parseMode(arg);
@@ -200,7 +200,7 @@ module.exports = {
 
       await sendReaction(sock, message, '✅');
     } catch (err) {
-      logger.error('[#recortar] Error: ' + err.message);
+      logger.error('[!recortar] Error: ' + err.message);
       await sendReaction(sock, message, '❌');
       const timedOut = /timeout|SIGKILL/i.test(err.message);
       reply(err.userMsg || (timedOut ? 'El video tardó demasiado y se canceló.' : 'Error convirtiendo el video a 1:1.'));

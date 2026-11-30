@@ -15,11 +15,11 @@ so you can open them and read what they do.
 #### What it does
 
 - Connects to your WhatsApp as a linked device, just like WhatsApp Web.
-- Only replies when someone sends a command (#s, #s+a, #toimg, #tomp4,
-  #recortar, #s-name and the owner commands). It never sends messages on
+- Only replies when someone sends a command (!s, !s+a, !toimg, !tomp4,
+  !recortar, !s-name and the owner commands). It never sends messages on
   its own or posts statuses.
-- The owner commands (#grupos, #privado, #limite, #listagrupos, #permitir,
-  #quitar and #paquete) only work from your personal number. If someone else sends
+- The owner commands (!grupos, !privado, !limite, !listagrupos, !permitir,
+  !quitar and !paquete) only work from your personal number. If someone else sends
   them, the bot doesn't answer.
 - Turns the photos and videos people send into stickers, and deletes the
   temporary files by itself.
@@ -41,7 +41,7 @@ so you can open them and read what they do.
   After that it only talks to WhatsApp.
 - When you start it, it checks GitHub for a new version of the bot. It
   only downloads it if you accept.
-- If someone uses `#s <link>`, the bot downloads that video from the
+- If someone uses `!s <link>`, the bot downloads that video from the
   link's site (TikTok, Facebook, X, YouTube or Pinterest with yt-dlp; Instagram with
   instaloader). It only downloads public videos and doesn't ask for
   your account on any of those sites. Pinterest photos are downloaded
@@ -68,7 +68,7 @@ the bot's folder.
 You can also log out the session from WhatsApp, in Linked devices.
 
 Your owner number is saved in `config/owners.json`, and what you choose
-with #grupos, #privado, #limite, #permitir and #paquete is saved in
+with !grupos, !privado, !limite, !permitir and !paquete is saved in
 `config/settings.json`. Both files stay on your phone or PC.
 
 #### Things to keep in mind
@@ -77,8 +77,8 @@ with #grupos, #privado, #limite, #permitir and #paquete is saved in
   small risk the number gets banned. If that worries you, use a number
   that isn't your main one.
 - It's best if only you or a small group use the bot. The fewer people
-  send commands, the lower the risk. With `#privado off` the bot stops
-  replying in private chats, and with `#permitir` you can keep it only in
+  send commands, the lower the risk. With `!privado off` the bot stops
+  replying in private chats, and with `!permitir` you can keep it only in
   the groups you choose.
 - Type your owner number correctly. Whoever has that number can use the
   bot without limits and control its commands.
@@ -102,17 +102,17 @@ https://github.com/user-attachments/assets/dbd03b35-76f3-4806-a1fa-f1958b2dbc60
 
 | Command | What it does |
 | --- | --- |
-| `#s` | Turns a photo or video into a sticker |
-| `#s "hola"` | Sticker with the text "hola" at the bottom |
-| `#s <link>` | Sticker from a link (TikTok, Facebook, X, YouTube, Instagram or Pinterest), cropped square and centered |
-| `#s <link> completo` | Same, but with the whole video centered (not cropped) |
-| `#s+a` | Video sticker with sound |
-| `#s+a <link>` | Sticker with sound from a link |
-| `#toimg` | Sticker to image |
-| `#tomp4` | Animated sticker to video |
-| `#recortar` | Crops a video to 1:1 |
-| `#s-name "pack" "author"` | Changes a sticker's pack name and author |
-| `#s-name "pack"` | Changes a sticker's pack name and leaves it with no author |
+| `!s` | Turns a photo or video into a sticker |
+| `!s "hola"` | Sticker with the text "hola" at the bottom |
+| `!s <link>` | Sticker from a link (TikTok, Facebook, X, YouTube, Instagram or Pinterest), cropped square and centered |
+| `!s <link> completo` | Same, but with the whole video centered (not cropped) |
+| `!s+a` | Video sticker with sound |
+| `!s+a <link>` | Sticker with sound from a link |
+| `!toimg` | Sticker to image |
+| `!tomp4` | Animated sticker to video |
+| `!recortar` | Crops a video to 1:1 |
+| `!s-name "pack" "author"` | Changes a sticker's pack name and author |
+| `!s-name "pack"` | Changes a sticker's pack name and leaves it with no author |
 
 Send the command together with the photo or video, or as a reply to a
 message.
@@ -129,24 +129,24 @@ or private chats.
 
 | Command | What it does |
 | --- | --- |
-| `#grupos on` / `#grupos off` | Lets the bot work in groups or not |
-| `#privado on` / `#privado off` | Lets the bot work in private chats or not |
-| `#limite on` / `#limite off` | Turns the command limit on or off for everyone |
-| `#listagrupos` | Shows the groups the bot is in |
-| `#permitir <number>` | Makes the bot work only in the groups you allow |
-| `#quitar <number>` | Removes a group from the allowed list |
-| `#paquete "name" "author"` | Changes the pack and author of the stickers the bot makes |
-| `#paquete "name" +n` | Changes the pack and keeps the name of whoever makes the sticker as the author |
-| `#paquete "name"` | Changes the pack and leaves the stickers with no author |
-| `#paquete reset` | Goes back to the usual pack and author |
+| `!grupos on` / `!grupos off` | Lets the bot work in groups or not |
+| `!privado on` / `!privado off` | Lets the bot work in private chats or not |
+| `!limite on` / `!limite off` | Turns the command limit on or off for everyone |
+| `!listagrupos` | Shows the groups the bot is in |
+| `!permitir <number>` | Makes the bot work only in the groups you allow |
+| `!quitar <number>` | Removes a group from the allowed list |
+| `!paquete "name" "author"` | Changes the pack and author of the stickers the bot makes |
+| `!paquete "name" +n` | Changes the pack and keeps the name of whoever makes the sticker as the author |
+| `!paquete "name"` | Changes the pack and leaves the stickers with no author |
+| `!paquete reset` | Goes back to the usual pack and author |
 
-The number for `#permitir` and `#quitar` is the one shown in
-`#listagrupos`. You can also send `#permitir` or `#quitar` inside the
+The number for `!permitir` and `!quitar` is the one shown in
+`!listagrupos`. You can also send `!permitir` or `!quitar` inside the
 group, without a number. If no groups are allowed, the bot works in all
 of them.
 
-Without `#paquete`, stickers come out with the OPglobalBOT pack and the
-name of whoever made them as the author. With `#paquete` they all come out
+Without `!paquete`, stickers come out with the OPglobalBOT pack and the
+name of whoever made them as the author. With `!paquete` they all come out
 with the pack and author you choose. Stickers that were already made don't
 change.
 
@@ -165,7 +165,7 @@ small group you trust use it, you'll barely notice them.
 | Limit | What happens if someone goes over it |
 | --- | --- |
 | 3 s between commands | The bot ignores the command |
-| 15 s between heavy conversions (`#s+a`, `#tomp4`, `#recortar`, `#s <link>`) | The bot ignores the command |
+| 15 s between heavy conversions (`!s+a`, `!tomp4`, `!recortar`, `!s <link>`) | The bot ignores the command |
 | 10 commands every 10 s per person | It says how long to wait |
 | 3 heavy conversions per minute | It says how long to wait |
 | 10 stickers per hour per person | It says in how many minutes they can make more |
@@ -177,8 +177,8 @@ person's commands without replying.
 None of these limits apply to the owner, and the owner's commands don't
 count toward the group limit.
 
-With `#limite off` you turn these limits off for everyone, and with
-`#limite on` you turn them back on. Even when they're off, the bot still
+With `!limite off` you turn these limits off for everyone, and with
+`!limite on` you turn them back on. Even when they're off, the bot still
 waits a little between each message and sticker it sends, and never sends
 more than 20 stickers per minute. That can't be turned off, because it's
 what protects the number from a ban the most.
@@ -187,10 +187,10 @@ what protects the number from a ban the most.
 
 ### Stickers from links
 
-Send `#s` or `#s+a` followed by a video link, for example
-`#s https://vm.tiktok.com/...`. The bot downloads the video, removes the
+Send `!s` or `!s+a` followed by a video link, for example
+`!s https://vm.tiktok.com/...`. The bot downloads the video, removes the
 black borders and crops it square. If you add `completo`, it doesn't crop
-it and the whole video is shown. With `#s+a` the sticker has the video's
+it and the whole video is shown. With `!s+a` the sticker has the video's
 sound.
 
 It only accepts links from TikTok, Facebook, X (Twitter), YouTube,
@@ -211,7 +211,7 @@ The video can be up to 50MB and up to 2 minutes long (Instagram videos
 aren't checked for length). The sticker uses
 the first 12 seconds.
 
-**Links:** `#s <link>` needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) for TikTok,
+**Links:** `!s <link>` needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) for TikTok,
 Facebook, X, YouTube and Pinterest, and [instaloader](https://instaloader.github.io/) for Instagram. Both
 are optional: without them, everything else works the same.
 
@@ -254,7 +254,7 @@ take longer than on a high-end phone or a PC.
 
 Photos come out fast on almost any device. Videos take longer, because
 the bot converts them several times, lowering the quality each time,
-until the sticker is as small as WhatsApp allows. `#s+a` takes a bit
+until the sticker is as small as WhatsApp allows. `!s+a` takes a bit
 longer because it also extracts the audio. With a link, it first has to
 download the video, so your internet speed matters too.
 

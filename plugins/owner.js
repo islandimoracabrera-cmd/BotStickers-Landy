@@ -2,22 +2,22 @@ const logger = require('../utils/logger');
 const { getSetting, setSetting, allowGroup, removeGroup } = require('../config/settings');
 
 const OPTIONS = {
-  '#grupos': {
+  '!grupos': {
     key: 'groups',
     on: 'Listo, el bot ya funciona en grupos.',
     off: 'Listo, el bot ya no funciona en grupos. Tú lo puedes seguir usando.',
     status: (on) => `El bot ${on ? 'funciona' : 'no funciona'} en grupos.`,
   },
-  '#privado': {
+  '!privado': {
     key: 'private',
     on: 'Listo, el bot ya funciona en chats privados.',
     off: 'Listo, el bot ya no funciona en chats privados. Tú lo puedes seguir usando.',
     status: (on) => `El bot ${on ? 'funciona' : 'no funciona'} en chats privados.`,
   },
-  '#limite': {
+  '!limite': {
     key: 'rateLimit',
     on: 'Listo, el límite de comandos está activado.',
-    off: 'Listo, quité el límite de comandos. Ahora todos pueden usar el bot sin esperar. Actívalo otra vez con "#limite on".',
+    off: 'Listo, quité el límite de comandos. Ahora todos pueden usar el bot sin esperar. Actívalo otra vez con "!limite on".',
     status: (on) => `El límite de comandos está ${on ? 'activado' : 'desactivado'}.`,
   },
 };
@@ -35,16 +35,16 @@ async function listGroups(sock, reply) {
   const allowed = getSetting('allowedGroups');
   const lines = groups.map((g, i) => `${i + 1}. ${g.name}${allowed.includes(g.id) ? ' ✅' : ''}`);
   let footer = allowed.length
-    ? '✅ = el bot funciona ahí. Usa "#permitir <número>" o "#quitar <número>".'
-    : 'El bot funciona en todos los grupos. Usa "#permitir <número>" para que solo funcione en los que elijas.';
-  if (getSetting('groups') === false) footer = 'Ahora el bot no funciona en ningún grupo. Usa "#grupos on" para encenderlo.';
+    ? '✅ = el bot funciona ahí. Usa "!permitir <número>" o "!quitar <número>".'
+    : 'El bot funciona en todos los grupos. Usa "!permitir <número>" para que solo funcione en los que elijas.';
+  if (getSetting('groups') === false) footer = 'Ahora el bot no funciona en ningún grupo. Usa "!grupos on" para encenderlo.';
   return reply(`Grupos donde está el bot:\n${lines.join('\n')}\n\n${footer}`);
 }
 
 async function pickGroup(sock, reply, message, isGroup, arg, cmd) {
   if (!arg) {
     if (!isGroup) {
-      await reply(`Escribe el número del grupo, por ejemplo "${cmd} 1". Usa "#listagrupos" para ver la lista.`);
+      await reply(`Escribe el número del grupo, por ejemplo "${cmd} 1". Usa "!listagrupos" para ver la lista.`);
       return null;
     }
     const id = message.key.remoteJid;
@@ -54,14 +54,14 @@ async function pickGroup(sock, reply, message, isGroup, arg, cmd) {
   const n = Number(arg);
   const groups = await fetchGroups(sock);
   if (!Number.isInteger(n) || n < 1 || n > groups.length) {
-    await reply('No hay un grupo con ese número. Usa "#listagrupos" para ver la lista.');
+    await reply('No hay un grupo con ese número. Usa "!listagrupos" para ver la lista.');
     return null;
   }
   return groups[n - 1];
 }
 
 async function permit(sock, reply, message, isGroup, arg) {
-  const group = await pickGroup(sock, reply, message, isGroup, arg, '#permitir');
+  const group = await pickGroup(sock, reply, message, isGroup, arg, '!permitir');
   if (!group) return;
   const first = !getSetting('allowedGroups').length;
   if (!allowGroup(group.id)) return reply(`"${group.name}" ya estaba permitido.`);
@@ -71,7 +71,7 @@ async function permit(sock, reply, message, isGroup, arg) {
 }
 
 async function remove(sock, reply, message, isGroup, arg) {
-  const group = await pickGroup(sock, reply, message, isGroup, arg, '#quitar');
+  const group = await pickGroup(sock, reply, message, isGroup, arg, '!quitar');
   if (!group) return;
   if (!removeGroup(group.id)) return reply(`"${group.name}" no estaba en los grupos permitidos.`);
   return reply(getSetting('allowedGroups').length
@@ -81,13 +81,13 @@ async function remove(sock, reply, message, isGroup, arg) {
 
 const MAX_PACK_TEXT = 60;
 
-const PACK_USAGE = 'Uso: #paquete "nombre" "autor"\nEjemplo: #paquete "Mis stickers" "Juan"\n'
-  + 'Con el nombre de quien hace el sticker como autor: #paquete "Mis stickers" +n\n'
-  + 'Sin autor: #paquete "Mis stickers"\n'
-  + 'Vuelve a los de siempre con: #paquete reset';
+const PACK_USAGE = 'Uso: !paquete "nombre" "autor"\nEjemplo: !paquete "Mis stickers" "Juan"\n'
+  + 'Con el nombre de quien hace el sticker como autor: !paquete "Mis stickers" +n\n'
+  + 'Sin autor: !paquete "Mis stickers"\n'
+  + 'Vuelve a los de siempre con: !paquete reset';
 
 function setPack(reply, body) {
-  const rest = body.trim().slice('#paquete'.length).trim();
+  const rest = body.trim().slice('!paquete'.length).trim();
   if (rest.toLowerCase() === 'reset') {
     setSetting('packName', null);
     setSetting('packAuthor', null);
@@ -124,9 +124,9 @@ function setPack(reply, body) {
 }
 
 const handler = async (message, sock, reply, isGroup, body) => {
-  if (body.trim().split(/\s+/, 1)[0].toLowerCase() === '#paquete') return setPack(reply, body);
+  if (body.trim().split(/\s+/, 1)[0].toLowerCase() === '!paquete') return setPack(reply, body);
   const [cmd, arg] = body.trim().toLowerCase().split(/\s+/);
-  const groupCmd = { '#listagrupos': listGroups, '#permitir': permit, '#quitar': remove }[cmd];
+  const groupCmd = { '!listagrupos': listGroups, '!permitir': permit, '!quitar': remove }[cmd];
   if (groupCmd) {
     try {
       return await groupCmd(sock, reply, message, isGroup, arg);
@@ -144,8 +144,8 @@ const handler = async (message, sock, reply, isGroup, body) => {
 };
 
 module.exports = {
-  command: '#grupos',
-  aliases: ['#privado', '#limite', '#listagrupos', '#permitir', '#quitar', '#paquete'],
+  command: '!grupos',
+  aliases: ['!privado', '!limite', '!listagrupos', '!permitir', '!quitar', '!paquete'],
   ownerOnly: true,
   handler,
 };

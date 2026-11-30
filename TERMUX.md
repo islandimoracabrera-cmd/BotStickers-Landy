@@ -66,4 +66,4 @@ El `.gitignore` ya excluye esos datos. Nunca subas la carpeta de sesión a GitHu
 
 ## Comandos principales
 
-Usa `#menu` para ver los comandos. La guía completa está en `COMANDOS_NUEVOS.md`.
+Usa `!menu` para ver los comandos. La guía completa está en `COMANDOS_NUEVOS.md`.

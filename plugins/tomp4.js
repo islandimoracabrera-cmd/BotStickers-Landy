@@ -47,7 +47,7 @@ async function downloadAudio(audioMsg) {
     const buf = Buffer.concat(chunks);
     return buf.length ? buf : null;
   } catch (err) {
-    logger.warn('[#tomp4] No se pudo bajar el audio del sticker: ' + err.message);
+    logger.warn('[!tomp4] No se pudo bajar el audio del sticker: ' + err.message);
     return null;
   }
 }
@@ -207,13 +207,13 @@ function convertToMp4(img, outputPath, audioPath, minMs) {
 }
 
 module.exports = {
-  command: '#tomp4',
-  aliases: ['#stickertovideo', '#s2mp4', '#tovideo', '#gifvideo'],
+  command: '!tomp4',
+  aliases: ['!stickertovideo', '!s2mp4', '!tovideo', '!gifvideo'],
   handler: async (message, sock, reply) => {
     const chat = message.key.remoteJid;
 
     const target = getStickerTarget(message);
-    if (!target) return reply('Responde a un sticker animado con *#tomp4*.');
+    if (!target) return reply('Responde a un sticker animado con *!tomp4*.');
 
     await sendReaction(sock, message, '⏳');
 
@@ -244,7 +244,7 @@ module.exports = {
       await sendReaction(sock, message, '✅');
     } catch (err) {
       if (err instanceof FfmpegBusyError) return sendReaction(sock, message, '🕐');
-      logger.error('Error en #tomp4: ' + err.message);
+      logger.error('Error en !tomp4: ' + err.message);
       await sendReaction(sock, message, '❌');
       reply('No se pudo convertir el sticker. Asegúrate de que sea un sticker animado.');
     } finally {

@@ -23,7 +23,7 @@ const commandSources = new Map();
 for (const name of ['stickers', 'toimg', 'tomp4', 'namesticker', 'recortar', 'owner', 'extra', 'sales']) {
   const plugin = require(`./plugins/${name}`);
   for (const c of [plugin.command, ...(plugin.aliases || [])]) {
-    if (!/^#[^\s]+$/.test(c)) throw new Error(`Comando inválido en ${name}: ${c}`);
+    if (!/^![^\s]+$/.test(c)) throw new Error(`Comando inválido en ${name}: ${c}`);
     if (commands.has(c)) throw new Error(`Alias duplicado ${c}: ${commandSources.get(c)} y ${name}`);
     commands.set(c, plugin);
     commandSources.set(c, name);

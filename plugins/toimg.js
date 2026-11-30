@@ -88,13 +88,13 @@ async function toJpeg(buffer) {
 const isWebp = (b) => b?.length > 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP';
 
 module.exports = {
-  command: '#toimg',
-  aliases: ['#stickertoimg', '#s2img'],
+  command: '!toimg',
+  aliases: ['!stickertoimg', '!s2img'],
   handler: async (message, sock, reply) => {
     const chat = message.key.remoteJid;
 
     const target = getStickerTarget(message);
-    if (!target) return reply('Responde a un sticker con *#toimg*.');
+    if (!target) return reply('Responde a un sticker con *!toimg*.');
 
     await sendReaction(sock, message, '⏳');
 
@@ -109,7 +109,7 @@ module.exports = {
       await sendReaction(sock, message, '✅');
     } catch (err) {
       if (err instanceof FfmpegBusyError) return sendReaction(sock, message, '🕐');
-      logger.error('Error en #toimg: ' + err.message);
+      logger.error('Error en !toimg: ' + err.message);
       await sendReaction(sock, message, '❌');
       reply('No se pudo convertir el sticker.');
     }
