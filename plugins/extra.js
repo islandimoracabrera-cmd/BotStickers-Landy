@@ -1,9 +1,13 @@
 'use strict';
 const os = require('os');
 const crypto = require('crypto');
-const { getMessageContent, unwrapMessage } = require('../utils/common');
+const { getMessageContent, unwrapMessage, sendReaction } = require('../utils/common');
 const { getSetting, setSetting, isChatAllowed } = require('../config/settings');
 const { createStore } = require('../utils/jsonStore');
+const { findLink } = require('../utils/linkMedia');
+const { downloadForCommand, sendDownloaded, removeDownloaded } = require('../utils/downloadCommands');
+const { askOpenAI, askGemini, createOpenAIImage } = require('../utils/aiCommands');
+const { convertReplyToMp3 } = require('../utils/convertCommands');
 
 const store = createStore('bot-data.json', {
   chat: {},
@@ -29,13 +33,13 @@ const textOfQuoted = (message) => {
 const chatState = (jid) => (data.chat[jid] ||= {});
 const save = () => store.save();
 
-const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT DE LANDY ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Stickers:* usa #s y #s+a\n\n╭──❦ *INFORMACIÓN*\n│ ✦ !ping\n│ ✦ !speedtest\n│ ✦ !creador\n│ ✦ !info\n╰───────────❦\n\n╭──❦ *MENÚS DISPONIBLES*\n│ ✦ !menugrupo\n│ ✦ !menuaudio\n│ ✦ !menurpg\n│ ✦ !menuowner\n│ ✦ !menufree\n│ ✦ !menuventas\n╰───────────❦\n\n╭──❦ *VENTAS*\n│ ✦ !stock / !netflix / !pago\n│ ✦ !combos / !peliculas / !tramites\n│ ✦ !canvas / !reglas / !sorteo\n│ ✦ !soporte / !promo\n╰───────────❦\n\n╭──❦ *IA Y DESCARGAS*\n│ ✦ !gemini / !chatgpt / !dalle / !vision\n│ ✦ !play / !ytmp3 / !ytmp4 / !tiktok / !fb / !ig\n╰───────────❦\n\n╭──❦ *CONVERTIDORES*\n│ ✦ !tomp3 / !toaudio / !hd / !tts\n│ ✦ !tovideo / !gifvideo\n╰───────────❦\n\n╭──❦ *STICKERS*\n│ ✦ #s / #qc / #qc2 / #texto\n│ ✦ !addco / !delco / !sks / !guarsk / !versk / !sendsk\n╰───────────❦\n\n╭──❦ *HERRAMIENTAS*\n│ ✦ !ver / !perfil / !get / !tourl / !whatmusic\n╰───────────❦\n\n╭──❦ *MINI JUEGOS*\n│ ✦ !verdad / !reto / !personalidad\n│ ✦ !parejas / !ship / !kiss / !topkiss\n│ ✦ !slap / !topslap / !menurpg\n╰───────────❦\n\n✨ Gracias por usarme.`;
+const menu = `╭━━━━━━━━━━━━━━━━━━╮\n   ❦ BOT DE LANDY ❦\n╰━━━━━━━━━━━━━━━━━━╯\n\n『 MENÚ GENERAL 』\n\n❦ *Prefijo general:* !\n❦ *Stickers:* usa !s y !s+a\n\n╭──❦ *INFORMACIÓN*\n│ ✦ !ping\n│ ✦ !speedtest\n│ ✦ !creador\n│ ✦ !info\n╰───────────❦\n\n╭──❦ *MENÚS DISPONIBLES*\n│ ✦ !menugrupo\n│ ✦ !menuaudio\n│ ✦ !menurpg\n│ ✦ !menuowner\n│ ✦ !menufree\n│ ✦ !menuventas\n╰───────────❦\n\n╭──❦ *VENTAS*\n│ ✦ !stock / !netflix / !pago\n│ ✦ !combos / !peliculas / !tramites\n│ ✦ !canvas / !reglas / !sorteo\n│ ✦ !soporte / !promo\n╰───────────❦\n\n╭──❦ *IA Y DESCARGAS*\n│ ✦ !gemini / !chatgpt / !dalle / !vision\n│ ✦ !play / !ytmp3 / !ytmp4 / !tiktok / !fb / !ig\n╰───────────❦\n\n╭──❦ *CONVERTIDORES*\n│ ✦ !tomp3 / !toaudio / !hd / !tts\n│ ✦ !tovideo / !gifvideo\n╰───────────❦\n\n╭──❦ *STICKERS*\n│ ✦ !s / !qc / !qc2 / !texto\n│ ✦ !addco / !delco / !sks / !guarsk / !versk / !sendsk\n╰───────────❦\n\n╭──❦ *HERRAMIENTAS*\n│ ✦ !ver / !perfil / !get / !tourl / !whatmusic\n╰───────────❦\n\n╭──❦ *MINI JUEGOS*\n│ ✦ !verdad / !reto / !personalidad\n│ ✦ !parejas / !ship / !kiss / !topkiss\n│ ✦ !slap / !topslap / !menurpg\n╰───────────❦\n\n✨ Gracias por usarme.`;
 const menus = {
   '!menugrupo': '╭─❦ MENÚ DE GRUPO ❦\n│ !reglas\n│ !bienvenida on/off\n│ !despedida on/off\n│ !antilink on/off\n│ !tagall\n│ !admins\n│ !grupo\n╰───────────',
   '!menuaudio': '╭─❦ MENÚ AUDIO ❦\n│ !tomp3\n│ !toaudio\n│ !tts texto\n│ !whatmusic\n╰───────────\nPara !tts configura TTS_COMMAND en el entorno.',
   '!menurpg': '╭─❦ MENÚ RPG ❦\n│ !perfil\n│ !aventura\n│ !trabajar\n│ !inventario\n╰───────────',
   '!menuowner': '╭─❦ MENÚ OWNER ❦\n│ !grupos on/off\n│ !privado on/off\n│ !limite on/off\n│ !listagrupos\n│ !permitir / !quitar\n│ !paquete\n│ !setstock, !setpago, !setpromo\n╰───────────',
-  '!menufree': '╭─❦ MENÚ FREE ❦\n│ !ping\n│ !info\n│ #s\n│ !toimg\n│ !tomp4\n│ !verdad / !reto\n╰───────────',
+  '!menufree': '╭─❦ MENÚ FREE ❦\n│ !ping\n│ !info\n│ !s\n│ !toimg\n│ !tomp4\n│ !verdad / !reto\n╰───────────',
   '!menuventas': '╭─❦ MENÚ DE VENTAS ❦\n│ !stock / !netflix / !pago / !combos\n│ !peliculas / !tramites / !canvas\n│ !reglas / !soporte / !promo\n│ !sorteo\n╰───────────\nConfigura textos con !setstock, !setpago, !setpromo, etc.',
 };
 const truths = [
@@ -109,12 +113,50 @@ async function handler(message, sock, reply, isGroup, body) {
   if (cmd === '!ping') return reply('Pong. Bot activo.');
   if (cmd === '!speedtest') return reply(`Bot activo. Memoria usada: ${(process.memoryUsage().rss / 1048576).toFixed(1)} MB.`);
   if (cmd === '!creador') return reply('Bot de Landy. Personaliza este texto en plugins/extra.js.');
-  if (cmd === '!info') return reply(`Bot de Landy\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: #s y #s+a)`);
+  if (cmd === '!info') return reply(`Bot de Landy\nNode ${process.version}\nSistema: ${os.platform()} ${os.arch()}\nPrefijo general: ! (stickers: !s y !s+a)`);
   if (cmd === '!reglas' && !isGroup) return reply(salesStore.data.text.reglas || 'No hay reglas de venta configuradas.');
   if (isGroup && ['!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink'].includes(cmd)) return groupCommand(message, sock, reply, body, cmd);
   if (['!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario'].includes(cmd)) return game(message, sock, reply, body, cmd);
+  const downloadCommands = new Set(['!tiktok', '!ig', '!fb', '!ytmp3', '!ytmp4', '!play', '!play2']);
+  if (downloadCommands.has(cmd)) {
+    const url = findLink(body);
+    if (!url) return reply(`Uso: ${cmd} <link>`);
+    const actualCommand = cmd === '!play' || cmd === '!play2' ? '!ytmp4' : cmd;
+    let result;
+    try {
+      await sendReaction(sock, message, '⏳');
+      result = await downloadForCommand(url, actualCommand);
+      await sendDownloaded(sock, message.key.remoteJid, result, message);
+      await sendReaction(sock, message, '✅');
+    } catch (err) {
+      await sendReaction(sock, message, '❌');
+      return reply(err.message || 'No se pudo descargar el enlace.');
+    } finally {
+      await removeDownloaded(result);
+    }
+    return;
+  }
+  if (['!chat', '!chatgpt'].includes(cmd)) {
+    const prompt = text(body, cmd);
+    if (!prompt) return reply(`Uso: ${cmd} escribe tu pregunta`);
+    try { return reply(await askOpenAI(prompt)); } catch (err) { return reply(err.message); }
+  }
+  if (cmd === '!gemini') {
+    const prompt = text(body, cmd);
+    if (!prompt) return reply('Uso: !gemini escribe tu pregunta');
+    try { return reply(await askGemini(prompt)); } catch (err) { return reply(err.message); }
+  }
+  if (cmd === '!dalle') {
+    const prompt = text(body, cmd);
+    if (!prompt) return reply('Uso: !dalle describe la imagen que quieres crear');
+    try {
+      const image = await createOpenAIImage(prompt);
+      return sock.sendMessage(message.key.remoteJid, { image, mimetype: 'image/png' }, { quoted: message });
+    } catch (err) { return reply(err.message); }
+  }
+  if (cmd === '!tomp3' || cmd === '!toaudio') return convertReplyToMp3(message, sock, reply);
   if (['!chat', '!chatgpt', '!gemini', '!dalle', '!vision', '!visión', '!vision2', '!visión2', '!luminai'].includes(cmd)) return reply(`El comando ${cmd} está registrado, pero necesita configurar un proveedor externo. Define la API correspondiente en tu entorno antes de usarlo.`);
-  if (['!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk'].includes(cmd)) return reply(`El comando ${cmd} está disponible como punto de integración. Para multimedia usa #s con un enlace compatible; este comando requiere una API o descargador externo configurado.`);
+  if (['!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!spotify', '!mediafire', '!apk', '!xnxx', '!porn', '!x', '!twitter', '!tw', '!pixai', '!tiktoksearch', '!yts', '!tiktokstalk'].includes(cmd)) return reply(`El comando ${cmd} está disponible como punto de integración. Para multimedia usa !s con un enlace compatible; este comando requiere una API o descargador externo configurado.`);
   if (['!tomp3', '!toaudio', '!hd', '!tts', '!tovideo', '!gifvideo', '!ff', '!ff2', '!ver', '!get', '!xxx', '!tourl', '!whatmusic', '!qc', '!qc2', '!texto', '!ssa', '!ss', '!addco', '!delco', '!sks', '!guarsk', '!versk', '!sendsk'].includes(cmd)) return reply(`El comando ${cmd} está registrado. Responde al archivo o sticker correcto; esta función requiere implementar el conversor o servicio indicado en la configuración del bot.`);
   if (cmd === '!sorteo') return reply(`Sorteo: ${pick(['¡Participa y mucha suerte!', 'El ganador será anunciado por el administrador.', 'Sorteo preparado.'])}`);
 }

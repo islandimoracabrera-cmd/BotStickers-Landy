@@ -37,6 +37,33 @@ pkg install -y yt-dlp python
 pip install instaloader
 ```
 
+Con esas herramientas funcionan `!tiktok <link>`, `!fb <link>`, `!ig <link>`,
+`!ytmp4 <link>` y `!ytmp3 <link>`. En Instagram se aceptan publicaciones y
+reels públicos; no se incluyen historias ni cuentas privadas.
+
+Los convertidores disponibles son:
+
+```text
+!toimg       Responde a un sticker para convertirlo en imagen
+!tomp4       Responde a un sticker animado para convertirlo en video
+!tovideo     Alias de !tomp4
+!gifvideo    Alias de !tomp4
+!tomp3       Responde a un video o audio para extraer MP3
+!toaudio     Alias de !tomp3
+```
+
+Para activar IA, configura las claves solo en la sesión local de Termux; nunca
+las publiques en GitHub:
+
+```bash
+export OPENAI_API_KEY="tu_clave_de_openai"
+export GEMINI_API_KEY="tu_clave_de_gemini"
+```
+
+Después inicia el bot con `bash start.sh`. Así funcionan `!chatgpt`, `!chat`,
+`!gemini` y `!dalle`. Si no configuras las claves, el bot mostrará un mensaje
+indicando qué variable falta.
+
 ## Mantenerlo activo
 
 Concede a Termux permiso de batería sin restricciones desde los ajustes de Android. Para mantener la CPU activa mientras el bot corre:
