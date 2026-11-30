@@ -4,6 +4,13 @@ cd "$(dirname "$0")" || exit 1
 IS_TERMUX=0
 [ -n "$PREFIX" ] && [ "${PREFIX#*com.termux}" != "$PREFIX" ] && IS_TERMUX=1
 
+if [ -z "${GEMINI_API_KEY:-}" ] && [ -t 0 ]; then
+  printf 'Clave de Gemini para !chat (se escribe oculta; Enter para continuar sin IA): ' >&2
+  IFS= read -r -s GEMINI_API_KEY
+  printf '\n' >&2
+  export GEMINI_API_KEY
+fi
+
 HERE=$(pwd -P)
 if [ "$IS_TERMUX" = 1 ] && case "$HERE" in /storage/*|/sdcard/*|/mnt/*) true;; *) false;; esac; then
   DEST="$HOME/$(basename "$HERE")"

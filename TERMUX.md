@@ -54,8 +54,9 @@ Los convertidores disponibles son:
 !toaudio     Alias de !tomp3
 ```
 
-Para activar IA, configura las claves solo en la sesión local de Termux; nunca
-las publiques en GitHub:
+Para activar IA, `start.sh` solicitará la clave de Gemini de forma oculta si
+no existe en la sesión. También puedes cargarla manualmente; nunca la publiques
+en GitHub:
 
 ```bash
 export GEMINI_API_KEY="tu_clave_nueva_de_gemini"
