@@ -41,19 +41,54 @@ const menus = {
 function publicCommandsMenu() {
   const lines = [
     '╭━━━━━━━━━━━━━━━━━━╮',
-    '   ❦ COMANDOS PÚBLICOS ❦',
+    '   ❦ MENÚ PÚBLICO ❦',
     '╰━━━━━━━━━━━━━━━━━━╯',
     '',
-    'Información: !cm1, !menu, !ping, !speedtest, !creador, !info',
-    'Grupo: !grupo, !admins, !tagall, !reglas',
-    'Juegos: !verdad, !reto, !personalidad, !parejas, !ship, !kiss, !slap, !topkiss, !topslap',
-    'RPG: !perfil, !aventura, !trabajar, !inventario',
-    'Conversión: !toimg, !tomp4, !tomp3, !toaudio, !tovideo, !gifvideo',
-    'IA: !chat, !chatgpt, !gemini, !dalle',
+    '╭──❦ *INFORMACIÓN*',
+    '│ ✦ !cm1 — este menú (1 vez por hora)',
+    '│ ✦ !menu — menú general',
+    '│ ✦ !ping — comprobar que estoy activo',
+    '│ ✦ !speedtest — ver estado del bot',
+    '│ ✦ !creador — información del creador',
+    '│ ✦ !info — información técnica',
+    '╰───────────❦',
+    '',
+    '╭──❦ *GRUPO*',
+    '│ ✦ !grupo — datos del grupo',
+    '│ ✦ !admins — ver administradores',
+    '│ ✦ !tagall — mencionar integrantes',
+    '│ ✦ !reglas — ver las reglas',
+    '╰───────────❦',
+    '',
+    '╭──❦ *MINI JUEGOS*',
+    '│ ✦ !verdad / !reto',
+    '│ ✦ !personalidad',
+    '│ ✦ !parejas / !ship',
+    '│ ✦ !kiss / !slap',
+    '│ ✦ !topkiss / !topslap',
+    '╰───────────❦',
+    '',
+    '╭──❦ *RPG Y PERFIL*',
+    '│ ✦ !perfil @usuario',
+    '│ ✦ !aventura',
+    '│ ✦ !trabajar',
+    '│ ✦ !inventario',
+    '╰───────────❦',
+    '',
+    '╭──❦ *CONVERTIDORES*',
+    '│ ✦ !toimg / !tomp4',
+    '│ ✦ !tomp3 / !toaudio',
+    '│ ✦ !tovideo / !gifvideo',
+    '╰───────────❦',
+    '',
+    '╭──❦ *IA*',
+    '│ ✦ !chat / !chatgpt',
+    '│ ✦ !gemini / !dalle',
+    '╰───────────❦',
   ];
-  if (getSetting('stickers') === true) lines.push('Stickers autorizados: !s, !s+a, !texto, !qc, !qc2');
-  if (getSetting('downloads') === true) lines.push('Descargas autorizadas: !ytmp3, !ytmp4, !tiktok, !fb, !ig, !play, !play2');
-  lines.push('', 'Usa !cm1 como máximo una vez cada hora por integrante.');
+  if (getSetting('stickers') === true) lines.push('', '╭──❦ *STICKERS ACTIVADOS*', '│ ✦ !s / !s+a', '│ ✦ !texto / !qc / !qc2', '╰───────────❦');
+  if (getSetting('downloads') === true) lines.push('', '╭──❦ *DESCARGAS ACTIVADAS*', '│ ✦ !ytmp3 / !ytmp4', '│ ✦ !tiktok / !fb / !ig', '│ ✦ !play / !play2', '╰───────────❦');
+  lines.push('', '╭━━━━━━━━━━━━━━━━━━╮', '  ✨ Usa !cm1 una vez cada hora.', '  ✨ Disfruta el bot de LANDY.', '╰━━━━━━━━━━━━━━━━━━╯');
   return lines.join('\n');
 }
 const truths = [
