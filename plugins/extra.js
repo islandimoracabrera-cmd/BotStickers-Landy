@@ -6,7 +6,6 @@ const { getSetting, setSetting, isChatAllowed } = require('../config/settings');
 const { createStore } = require('../utils/jsonStore');
 const { findLink } = require('../utils/linkMedia');
 const { downloadForCommand, sendDownloaded, removeDownloaded } = require('../utils/downloadCommands');
-const { askGemini } = require('../utils/aiCommands');
 const { convertReplyToMp3 } = require('../utils/convertCommands');
 
 const store = createStore('bot-data.json', {
@@ -91,10 +90,6 @@ const menu = `╭━━━━━━━━━━━━━━━━━━━━╮
 │ ✦ !tiktok  ✦ !fb  ✦ !ig
 ╰──────────────❦
 
-╭─❦ *INTELIGENCIA ARTIFICIAL*
-│ ✦ !chat <pregunta>
-╰──────────────❦
-
 ╭─❦ *ADMINISTRACIÓN DEL DUEÑO*
 │ ✦ !activar  ✦ !desactivar
 │ ✦ !grupos on/off  ✦ !privado on/off
@@ -159,10 +154,6 @@ function publicCommandsMenu() {
     '│ ✦ !toimg / !tomp4',
     '│ ✦ !tomp3 / !toaudio',
     '│ ✦ !tovideo / !gifvideo / !recortar',
-    '╰───────────❦',
-    '',
-    '╭──❦ *IA*',
-    '│ ✦ !chat <pregunta>',
     '╰───────────❦',
   ];
   lines.push('', '╭──❦ *STICKERS SIEMPRE ACTIVOS*', '│ ✦ !s / !s+a / !sticker', '│ ✦ !texto / !qc / !qc2 / !s-name', '╰───────────❦');
@@ -591,11 +582,6 @@ async function handler(message, sock, reply, isGroup, body) {
     }
     return;
   }
-  if (cmd === '!chat') {
-    const prompt = text(body, cmd);
-    if (!prompt) return reply(`Uso: ${cmd} escribe tu pregunta`);
-    try { return reply(await askGemini(prompt)); } catch (err) { return reply(err.message); }
-  }
   if (cmd === '!tomp3' || cmd === '!toaudio') return convertReplyToMp3(message, sock, reply);
 }
 async function onGroupParticipantsUpdate(update, sock) {
@@ -668,7 +654,7 @@ module.exports = {
   aliases: [
     '!ayuda', '!help', '!cm1', '!ping', '!speedtest', '!creador', '!info', '!menugrupo', '!menuaudio', '!menurpg', '!menuowner', '!menufree',
     '!grupo', '!admins', '!tagall', '!reglas', '!bienvenida', '!despedida', '!antilink', '!verdad', '!reto', '!personalidad', '!parejas', '!ship', '!kiss', '!slap', '!topkiss', '!topslap', '!perfil', '!aventura', '!trabajar', '!inventario',
-    '!chat', '!car', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!tomp3', '!toaudio',
+    '!car', '!play', '!play2', '!ytmp3', '!ytmp4', '!tiktok', '!fb', '!ig', '!tomp3', '!toaudio',
   ],
   handler,
   onGroupParticipantsUpdate,

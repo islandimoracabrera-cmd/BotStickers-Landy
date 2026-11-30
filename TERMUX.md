@@ -54,19 +54,6 @@ Los convertidores disponibles son:
 !toaudio     Alias de !tomp3
 ```
 
-Para activar IA, `start.sh` solicitará la clave de Gemini de forma oculta si
-no existe en la sesión. También puedes cargarla manualmente; nunca la publiques
-en GitHub:
-
-```bash
-export GEMINI_API_KEY="tu_clave_nueva_de_gemini"
-```
-
-Después inicia el bot con `bash start.sh`. El único comando de IA es
-`!chat <pregunta>`. Si no configuras la clave, el bot mostrará un mensaje
-indicando qué variable falta. Nunca escribas la clave en GitHub ni en archivos
-que vayas a compartir.
-
 ## Mantenerlo activo
 
 Concede a Termux permiso de batería sin restricciones desde los ajustes de Android. Para mantener la CPU activa mientras el bot corre:

@@ -55,10 +55,6 @@ Si falla, ejecuta `pkg install -y yt-dlp python` y luego
 límites de tamaño y elimina temporales al terminar. No se deben usar enlaces
 privados ni contenido que infrinja derechos.
 
-## IA
-
-Solo `!chat <pregunta>` está disponible y usa `GEMINI_API_KEY` configurada en la sesión local de Termux. Nunca publiques esa clave.
-
 ## Controles exclusivos del dueño
 
 ```text
