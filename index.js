@@ -372,10 +372,13 @@ async function connectToWhatsApp() {
       if (connection === 'close') {
         if (currentSock !== sock) return;
         const error = lastDisconnect?.error;
-        const code = error?.output?.statusCode ?? error?.data?.reason ?? error?.statusCode;
+        const rawCode = error?.output?.statusCode ?? error?.data?.reason ?? error?.statusCode;
+        const numericCode = Number(rawCode);
+        const code = Number.isFinite(numericCode) && numericCode > 0 ? numericCode : rawCode;
         const loggedOut = code === DisconnectReason.loggedOut;
         logger.warn(`Conexión cerrada. Código: ${code}. Detalle: ${error?.message || 'sin detalle'}.`);
         if (code === 403) logger.error('Código 403: WhatsApp suspendió este número.');
+        if (code === 405) logger.error('Código 405: WhatsApp rechazó esta sesión o conexión. Detén el bot, elimina baileys_auth_info y vuelve a vincular si el error continúa.');
         if (loggedOut) {
           logger.error('Sesión cerrada por WhatsApp. Borra baileys_auth_info y vuelve a vincular.');
           return;
