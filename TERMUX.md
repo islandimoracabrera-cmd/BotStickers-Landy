@@ -33,6 +33,26 @@ y las dependencias de Node. También intenta instalar automáticamente `yt-dlp` 
 `instaloader`, necesarios para las descargas. Luego permite vincular el número del
 bot con QR o código de vinculación.
 
+Si eliges código, escribe el número del bot con código de país, solo dígitos y sin
+`+`, espacios ni guiones. Espera a que Termux muestre el código de 8 caracteres y
+escríbelo inmediatamente, sin guion. En el teléfono del bot abre WhatsApp, entra
+en **Ajustes > Dispositivos vinculados > Vincular un dispositivo > Vincular con el
+número de teléfono**. No uses el número del dueño: el número solicitado debe ser
+el de la cuenta que funcionará como bot.
+
+Si WhatsApp rechaza el código, no lo reutilices. Detén el bot con `Ctrl+C`, borra
+solo la sesión incompleta y vuelve a intentarlo:
+
+```bash
+rm -rf ~/BotStickers-Landy/baileys_auth_info
+rm -f ~/BotStickers-Landy/qr.txt
+cd ~/BotStickers-Landy && bash start.sh
+```
+
+El código es temporal y no debe compartirse. Si el problema continúa, consulta las
+últimas líneas de `logs/error.log` sin publicar números, códigos, JID ni archivos
+de `baileys_auth_info`.
+
 Para comprobar el proyecto antes de vincular WhatsApp:
 
 ```bash

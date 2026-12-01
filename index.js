@@ -342,31 +342,33 @@ async function connectToWhatsApp() {
 
     currentSock.ev.on('creds.update', saveCreds);
 
-    if (!isLinked(state.creds) && !pairingRequested) {
-      if (pairingNumber) {
-        pairingRequested = true;
-        setTimeout(async () => {
-          try {
-            const code = (await currentSock.requestPairingCode(pairingNumber)).match(/.{1,4}/g).join('-');
-            console.log(`\nCódigo de vinculación: ${code}`);
-            console.log('En WhatsApp: Dispositivos vinculados > Vincular un dispositivo > Vincular con el número de teléfono.');
-            console.log(`Si WhatsApp dice que el código no es válido, revisa que el número +${pairingNumber} esté bien escrito.`);
-            const startCmd = process.platform === 'win32' ? 'abre iniciar.bat' : 'escribe: bash start.sh';
-            console.log(`Si está mal, cierra el bot con Ctrl+C y vuelve a iniciarlo para escribirlo otra vez (${startCmd}).`);
-            logger.info(`CÓDIGO DE VINCULACIÓN: ${code}`);
-          } catch (e) {
-            pairingRequested = false;
-            logger.error(`No se pudo pedir el código de vinculación: ${e.message}`);
-          }
-        }, 3000);
+    const requestPairingCode = async () => {
+      if (isLinked(state.creds) || !pairingNumber || pairingRequested) return;
+      pairingRequested = true;
+      try {
+        const rawCode = await currentSock.requestPairingCode(pairingNumber);
+        const code = String(rawCode || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+        if (code.length !== 8) throw new Error(`WhatsApp devolvió un código de longitud inesperada (${code.length})`);
+        console.log(`\nCódigo de vinculación (escríbelo sin guion): ${code}`);
+        console.log('En el teléfono del bot: WhatsApp > Ajustes > Dispositivos vinculados > Vincular un dispositivo > Vincular con el número de teléfono.');
+        console.log(`El número solicitado fue +${pairingNumber}. Si no corresponde al teléfono del bot, cierra el bot, elimina baileys_auth_info y vuelve a empezar.`);
+        console.log('El código es temporal: introdúcelo inmediatamente y no lo compartas con nadie.');
+        logger.info('Código de vinculación generado; no se guarda el código en los logs.');
+      } catch (e) {
+        pairingRequested = false;
+        logger.error(`No se pudo pedir el código de vinculación: ${e?.message || e}`);
       }
-    }
+    };
 
     currentSock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
       if (qr && !pairingNumber) {
         qrcode.generate(qr, { small: true });
         try { fs.writeFileSync(QR_FILE, qr); } catch {}
         logger.info('QR nuevo listo para escanear (qr.txt).');
+      }
+
+      if (!isLinked(state.creds) && pairingNumber && !pairingRequested && (connection === 'connecting' || qr)) {
+        void requestPairingCode();
       }
 
       if (connection === 'close') {

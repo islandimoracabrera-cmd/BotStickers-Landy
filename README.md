@@ -315,6 +315,13 @@ pkg update -y && pkg upgrade -y && pkg install -y git && git clone https://githu
 La primera vez instala todo lo necesario y te pregunta cómo vincular el
 bot: `1` con código o `2` con QR.
 
+Para vincular con código, escribe el número de la cuenta del bot con código de
+país, solo dígitos, sin `+`, espacios ni guiones. Cuando Termux muestre el código
+de 8 caracteres, introdúcelo inmediatamente **sin guion** en el teléfono del bot:
+**WhatsApp > Ajustes > Dispositivos vinculados > Vincular un dispositivo >
+Vincular con el número de teléfono**. El número del dueño se solicita después y
+es distinto del número de la cuenta del bot.
+
 ### Detener el bot
 
 Presiona `CTRL` + `C` (la tecla `CTRL` está en la fila de teclas de
@@ -360,8 +367,14 @@ Si el bot no conecta, se desconecta todo el tiempo o cerraste la sesión
 en WhatsApp, borra la sesión y vuelve a vincularlo:
 
 ```bash
-rm -rf ~/BotStickers-Landy/baileys_auth_info && cd ~/BotStickers-Landy && bash start.sh
+rm -rf ~/BotStickers-Landy/baileys_auth_info
+rm -f ~/BotStickers-Landy/qr.txt
+cd ~/BotStickers-Landy && bash start.sh
 ```
+
+No reutilices un código rechazado: los códigos son temporales. Si aparece el
+código 405, revisa `tail -n 30 logs/error.log` sin compartir números, códigos,
+JID ni la carpeta `baileys_auth_info`.
 
 ### Eliminar el bot por completo
 
