@@ -221,7 +221,7 @@ const handler = async (message, sock, reply, isGroup, body) => {
     pendingLimitConfirmation.delete(sender);
     if (arg === 'on') {
       setSetting('messageLimitEnabled', true);
-      return reply('✅ Límite antispam activado. Máximo 160 mensajes por hora y 80 en grupos de más de 50 miembros.');
+      return reply('✅ Límite antispam activado para solicitudes de integrantes. Máximo 160 mensajes por hora y 80 en grupos de más de 50 miembros.');
     }
     pendingLimitConfirmation.set(sender, Date.now());
     return reply(LIMIT_WARNING);

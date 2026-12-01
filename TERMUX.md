@@ -39,9 +39,11 @@ Para comprobar el proyecto antes de vincular WhatsApp:
 npm test
 ```
 
-El bot aplica internamente un límite antispam de 160 mensajes salientes por hora.
-En grupos con más de 50 integrantes aplica además un máximo de 80 mensajes por
-hora. Estos límites no aparecen como comandos ni como información del menú.
+El bot aplica internamente a las solicitudes de integrantes un límite antispam
+de 160 mensajes por hora. En grupos con más de 50 integrantes aplica además un
+máximo de 80 mensajes por hora. Las acciones del dueño tienen prioridad interna
+y no consumen esta cuota. Estos límites no aparecen como comandos públicos ni
+como información del menú.
 
 `!perfil` muestra el nombre, número, usuario etiquetado, XP, monedas, inventario
 y foto pública cuando WhatsApp lo permite. El estado y algunos datos pueden no

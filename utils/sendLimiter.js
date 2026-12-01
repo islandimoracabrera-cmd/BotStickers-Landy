@@ -31,7 +31,9 @@ function prune(now) {
 }
 
 async function reserveQuota(jid, getGroupSize) {
-  if (getSetting('messageLimitEnabled') === false) return true;
+  // Los comandos del dueño se ejecutan con prioridad y no consumen la cuota
+  // destinada a integrantes. WhatsApp conserva sus propios límites externos.
+  if (hasPriority() || getSetting('messageLimitEnabled') === false) return true;
   const now = Date.now();
   prune(now);
   if (quota.all.length >= GLOBAL_PER_HOUR) return false;

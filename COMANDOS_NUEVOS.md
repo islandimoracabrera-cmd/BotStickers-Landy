@@ -78,8 +78,11 @@ privados ni contenido que infrinja derechos.
 !paquete ...         Cambiar paquete y autor de stickers
 ```
 
-El límite antispam está activado por defecto: permite hasta 160 mensajes del
-bot por hora y hasta 80 mensajes por hora en grupos de más de 50 integrantes.
+El límite antispam está activado por defecto para las acciones solicitadas por
+integrantes: permite hasta 160 mensajes por hora y hasta 80 mensajes por hora
+en grupos de más de 50 integrantes. Las respuestas generadas por comandos del
+dueño tienen prioridad interna y no consumen esta cuota. WhatsApp conserva sus
+propios controles externos para todas las cuentas.
 `!limitesmensaje off` no lo apaga directamente; primero muestra una advertencia
 de posible restricción o baneo y exige responder `!límites si`. Con `!límites no`
 se cancela. El dueño es responsable de cualquier envío realizado con el límite
