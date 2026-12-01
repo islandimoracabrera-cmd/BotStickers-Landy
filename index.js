@@ -402,7 +402,7 @@ async function connectToWhatsApp() {
       extraPlugin.onMessageReceiptUpdate?.(updates);
     });
     currentSock.ev.on('group-participants.update', (update) => {
-      extraPlugin.onGroupParticipantsUpdate?.(update, currentSock)
+      Promise.resolve(extraPlugin.onGroupParticipantsUpdate?.(update, currentSock))
         .catch((e) => logger.warn(`Automatización de grupo: ${e.message}`));
     });
   } catch (error) {
